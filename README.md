@@ -38,13 +38,12 @@ Asset Manager is for you if you are...
 ## Features
 
 - ✅ Journal — buys, sells, deposits, withdrawals, dividends, fees, warrants, and rights, with guarded editing and deletion
-- ✅ Live prices — TradingView websocket snapshot with scanner fallback, refreshed on an adaptive interval
+- ✅ Live prices — refreshed automatically on an adaptive interval
 - ✅ Portfolio views — Home with market value, P&L, XIRR and a performance chart; Active Positions with per-position detail; History with the full ledger, CSV download, and printing
 - ✅ Performance chart — total return valued day by day at historical closing prices, with a benchmark line (IHSG by default)
 - ✅ Profiles — multiple journals, each with its own trades, prices, FX rates, and settings
 - ✅ Multi-currency — base currency, editable FX rates, stablecoins pegged 1:1 to USD
 - ✅ Appearance — server-side themes for header, navigation, and panels, plus page backgrounds including animated Ashfall and Snowfall
-- ✅ Widget — a home-screen widget mirroring the Home page's top panel
 
 ## Tech Stack
 
