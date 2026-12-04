@@ -45,6 +45,18 @@ Asset Manager is for you if you are...
 - ✅ Multi-currency — base currency, editable FX rates, stablecoins pegged 1:1 to USD
 - ✅ Appearance — server-side themes for header, navigation, and panels, plus page backgrounds including animated Ashfall and Snowfall
 
+## Muse AI Agent
+
+Talk to your portfolio in plain language. The built-in Muse AI Agent works through the same actions as the app itself, so anything it does is exactly what you could do by hand.
+
+- **Data entry** — record a buy, sell, deposit, withdrawal, dividend, or fee by telling it what happened ("Bought 2 lots of BBCA at 9,500 on 3 December"); it can also edit or delete a trade, and record stock splits
+- **Questions & reports** — ask about your portfolio ("How is AMRT doing?", "What is my XIRR?", "Show my best and worst performers") and it reads your live positions, P&L, and performance chart to answer
+- **Prices & currencies** — ask it to refresh prices or exchange rates, or to update an FX rate
+- **Profiles** — create, rename, switch, or delete a journal profile, or install the Demo journal
+- **Appearance** — change the header, panel, and navigation colors, reorder the Home panels, switch the background or the benchmark
+
+The agent only touches your own journal data, and every change it makes goes through the same guarded edits as the app — oversell, later-short, and insufficient-cash checks still apply.
+
 ## Tech Stack
 
 TypeScript full-stack app: a React client (`client/`) and server actions (`server/src/actions.ts`) backed by SQLite through Drizzle (`drizzle/`), with the accounting engine in `server/src/engine.ts`.
