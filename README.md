@@ -33,7 +33,7 @@ Asset Manager is for you if you are...
 - 💱 holding assets in several currencies
 - 📊 wanting XIRR and performance analytics, not just a list of trades
 - 🤖 wanting to ask an AI agent about your portfolio in plain language
-- 🔒 wanting your data stored locally in SQLite, under your control
+- 🔒 wanting your data stored in SQLite, under your control
 
 ## Features
 
