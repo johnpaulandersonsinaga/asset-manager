@@ -1,0 +1,36 @@
+# Dependencies and build output
+node_modules/
+.bun-cache/
+client/dist/
+client/dist-cvm/
+server/dist/
+*.tsbuildinfo
+.space-build/
+.space-build-cvm/
+.harness/
+
+# Local databases and runtime state (never commit a live journal)
+app.db
+app.db-shm
+app.db-wal
+*.db-shm
+*.db-wal
+
+# User uploads and caches (custom background image, logo cache, audit screenshots)
+blobs/
+audits/
+
+# Environment and credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Editor / OS artefacts
+.DS_Store
+Thumbs.db
+
+# NOTE: server/src/demo.db is intentionally tracked. It holds only the
+# fictional Demo journal (306 trades, USD) that ships as sample data.
+# Real-portfolio data (the real-portfolio database and seed files,
+# app.db) must never be added to this repository.

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Asset Manager</title>
+    <script src="./src/main.tsx" type="module"></script>
+  </head>
+  <body>
+    <div
+      data-generated-space-root=""
+      data-generated-space-slug="asset-manager"
+    ></div>
+    <noscript>Asset Manager needs JavaScript enabled.</noscript>
+
+    <script nomodule>
+      document.body.innerHTML =
+        '<p style="font:14px sans-serif;padding:16px;text-align:center">Asset Manager cannot run in this WebView. Update "Android System WebView" and Chrome in Google Play.</p>';
+    </script>
+    <script>
+      (function () {
+        setTimeout(function () {
+          var r = document.querySelector("[data-generated-space-root]");
+          if (r && !r.firstChild) {
+            r.innerHTML =
+              '<p style="font:14px sans-serif;padding:16px;text-align:center">Asset Manager could not start. Update "Android System WebView" and Chrome in Google Play, then reopen.</p>';
+          }
+        }, 8000);
+      })();
+    </script>
+  </body>
+</html>

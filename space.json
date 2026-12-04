@@ -1,0 +1,13 @@
+{
+  "entry": "client/dist/index.html",
+  "managedCronJobs": ["asset-manager-daily-prices"],
+  "name": "Asset Manager",
+  "platformVersion": 31,
+  "runtime": "typescript",
+  "slug": "asset-manager",
+  "targets": [
+    "mobile",
+    "desktop",
+    "widget"
+  ]
+}
