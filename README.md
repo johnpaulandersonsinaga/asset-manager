@@ -37,8 +37,9 @@ Asset Manager is for you if you are...
 
 ## Features
 
-- ✅ Journal — buys, sells, deposits, withdrawals, dividends, fees, warrants, and rights, with guarded editing and deletion
+- ✅ Journal — buys, sells, deposits, withdrawals, dividends, fees, stock splits, and warrants/rights (grant → exercise → expiry), with guarded editing and deletion
 - ✅ Live prices — refreshed automatically on an adaptive interval
+- ✅ Delisted & suspended — mark a position suspended or delisted; a delisted position is zeroed and the remaining long cost is booked as a realized loss
 - ✅ Portfolio views — Home with market value, P&L, XIRR and a performance chart; Active Positions with per-position detail; History with the full ledger, CSV download, and printing
 - ✅ Performance chart — total return valued day by day at historical closing prices, with a benchmark line (IHSG by default)
 - ✅ Profiles — multiple journals, each with its own trades, prices, FX rates, and settings
@@ -201,9 +202,32 @@ Built for investors and traders wherever they trade — **70 countries, 81 stock
 
 </details>
 
+## Privacy & Data
+
+- Your journal lives in the Space's SQLite database, under your control — not on your device, and not in a vendor cloud account.
+- No broker account, password, or API key is stored in the app. Live prices and FX rates are fetched from public market-data providers.
+- The Muse AI Agent only touches your own journal data, through the same guarded edits as the app.
+
 ## Tech Stack
 
 TypeScript full-stack app: a React client (`client/`) and server actions (`server/src/actions.ts`) backed by SQLite through Drizzle (`drizzle/`), with the accounting engine in `server/src/engine.ts`.
+
+### Technologies
+
+- **Frontend** — React 19, Recharts, React Query, Zod, Tailwind CSS
+- **Backend** — Bun, Drizzle ORM, SQLite
+- **Runtime** — Muse TypeScript Space
+
+### Folder Structure
+
+```
+asset-manager/
+├── client/       # React app (src/, build.mjs, index.html)
+├── server/src/   # actions.ts, engine.ts, schema.ts, demo-seed.json
+├── drizzle/      # SQLite migrations
+├── space.json    # Space slug, targets, daily price-refresh job
+└── README.md
+```
 
 ## Install Muse AI
 
@@ -241,6 +265,13 @@ bun run build       # server bundle + client bundle
 ```
 
 This project runs on the Muse Space runtime. Outside that runtime, the `@hatch/space-sdk` dependency is a local tarball that only exists on the hosting platform — provide the SDK package yourself (or stub the small `defineAction` / `createActionClient` surface) before `bun install` can succeed. The daily price refresh is driven by a scheduled job (`asset-manager-daily-prices` in `space.json`); outside the platform, call the `refreshPrices` action on your own schedule. A fresh install starts empty; install the bundled Demo journal (306 fictional trades, base currency USD) from inside the app to explore it, or add your own trades to begin.
+
+## FAQ
+
+- **I just deployed it and it's empty. Is something wrong?** No — a fresh install starts empty. Install the bundled Demo journal (306 fictional trades) from inside the app to explore it, or add your own trades.
+- **Where is my data stored?** In the Space's SQLite database — see [Privacy & Data](#privacy--data). It is not stored on your device.
+- **What happens if I delete the Space?** Deleting a Space permanently deletes its database and data. Export your journal first if it holds real trades.
+- **Can I deploy it again under the same name?** Yes, but a new deploy reusing the `asset-manager` slug replaces the existing Space — check the slug before deploying, and export your data first.
 
 ## Contributing
 
