@@ -39,7 +39,7 @@ Asset Manager is for you if you are...
 
 - ✅ Journal — buys, sells, deposits, withdrawals, dividends, fees, stock splits, and warrants/rights (grant → exercise → expiry), with guarded editing and deletion
 - ✅ Live prices — refreshed automatically on an adaptive interval
-- ✅ Delisted & suspended — mark a position suspended or delisted; a delisted position is zeroed and the remaining long cost is booked as a realized loss
+- ✅ Delisted — mark a position delisted; it is zeroed and the remaining long cost is booked as a realized loss
 - ✅ Portfolio views — Home with market value, P&L, XIRR and a performance chart; Active Positions with per-position detail; History with the full ledger, CSV download, and printing
 - ✅ Performance chart — total return valued day by day at historical closing prices, with a benchmark line (IHSG by default)
 - ✅ Profiles — multiple journals, each with its own trades, prices, FX rates, and settings
