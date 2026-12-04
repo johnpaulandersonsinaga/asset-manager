@@ -1311,7 +1311,7 @@ function nextTradeId(st: LoadedState): { seq: number; id: string } {
 export const Actions = {
   installDemoProfile: defineAction({
     description:
-      "Installs the Demo portfolio (306 trades, base currency USD, with its price cache and FX rates) as a new profile named \"Demo\". No-op when a Demo profile already exists. Never changes the active profile and never touches any other profile's data; no live price or FX refresh is applied.",
+      "Installs the Demo portfolio (306 trades, base currency USD, with its price cache and FX rates) as a new profile named \"Demo\". No-op when a Demo profile already exists. Activates Demo when no profile is active; never overrides an existing active profile and never touches any other profile's data; no live price or FX refresh is applied.",
     request: z.object({}),
     response: z.object({
       installed: z.boolean(),
@@ -1321,11 +1321,18 @@ export const Actions = {
     }),
     async handler(ctx) {
       const db = ctx.db<typeof schema>();
+      const activeBefore = await getActiveProfile(db);
       const existing = await db
         .select()
         .from(schema.profiles)
         .where(eq(schema.profiles.name, "Demo"));
       if (existing[0]) {
+        if (!activeBefore) {
+          await db
+            .insert(schema.settings)
+            .values({ key: "active_profile", value: "Demo" })
+            .onConflictDoUpdate({ target: schema.settings.key, set: { value: "Demo" } });
+        }
         const st = await loadState(ctx, "Demo");
         return {
           installed: false,
@@ -1393,6 +1400,12 @@ export const Actions = {
         refTable: refRows.length > 0 ? await loadRefTable(db) : seed.refTable,
       };
       await persistState(ctx, st);
+      if (!activeBefore) {
+        await db
+          .insert(schema.settings)
+          .values({ key: "active_profile", value: seed.profile })
+          .onConflictDoUpdate({ target: schema.settings.key, set: { value: seed.profile } });
+      }
       ctx.invalidateQueries();
       return {
         installed: true,
