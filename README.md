@@ -57,6 +57,150 @@ Talk to your portfolio in plain language. The built-in Muse AI Agent works throu
 
 The agent only touches your own journal data, and every change it makes goes through the same guarded edits as the app — oversell, later-short, and insufficient-cash checks still apply.
 
+## Coverage
+
+Built for investors and traders wherever they trade — **70 countries, 81 stock exchanges and 46 crypto exchanges, 53 currencies**, with live prices and 9 benchmark indices.
+
+- **Stocks** — 81 exchanges in 70 countries, from NYSE and NASDAQ to IDX, LSE, Xetra, TSE, HKEX, NSE India, B3, and ASX
+- **Crypto** — 46 exchanges including Binance, Coinbase, Kraken, OKX, Bybit, KuCoin, and Gemini
+- **Currencies** — 53 currencies (IDR, USD, EUR, JPY, GBP, SGD, …) with editable exchange rates, plus USDT, USDC, and DAI stablecoins pegged 1:1 to USD
+- **Benchmarks** — IHSG, S&P 500, Nasdaq 100, Dow Jones, Nikkei 225, Hang Seng, FTSE 100, STI, and DAX
+
+<details>
+<summary>Full list of exchanges by country</summary>
+
+| Country | Exchange | MIC | Currency |
+| --- | --- | --- | --- |
+| Argentina | Bolsa de Comercio de Buenos Aires | XBCB | ARS |
+| Australia | Australian Securities Exchange | XASX | AUD |
+| Austria | Wiener Börse | XWBO | EUR |
+| Bahrain | Bahrain Bourse | XBAH | BHD |
+| Bangladesh | Dhaka Stock Exchange | XDHA | BDT |
+| Belgium | Euronext Brussels | XBRU | EUR |
+| Brazil | B3 - Brasil Bolsa Balcao | BVMF | BRL |
+| Bulgaria | Bulgarian Stock Exchange | XBUL | BGN |
+| Canada | Canadian Securities Exchange | XCNQ | CAD |
+| Canada | TSX Venture Exchange | XTSX | CAD |
+| Canada | Toronto Stock Exchange | XTSE | CAD |
+| Chile | Bolsa de Santiago | XSGO | CLP |
+| China | Shanghai Stock Exchange | XSHG | CNY |
+| China | Shenzhen Stock Exchange | XSHE | CNY |
+| Colombia | Bolsa de Valores de Colombia | XBOG | COP |
+| Croatia | Zagreb Stock Exchange | XZAG | EUR |
+| Cyprus | Cyprus Stock Exchange | XCYS | EUR |
+| Czech Republic | Prague Stock Exchange | XPRA | CZK |
+| Denmark | Nasdaq Copenhagen | XCSE | DKK |
+| Egypt | Egyptian Exchange | XEGX | EGP |
+| Estonia | Nasdaq Tallinn | XTAL | EUR |
+| Finland | Nasdaq Helsinki | XHEL | EUR |
+| France | EURONEXT Paris | XPAR | EUR |
+| Germany | Xetra | XETR | EUR |
+| Greece | Athens Stock Exchange | XATH | EUR |
+| Hong Kong | Hong Kong Exchange | XHKG | HKD |
+| Hungary | Budapest Stock Exchange | XBUD | HUF |
+| Iceland | Nasdaq Iceland | XICE | ISK |
+| India | Bombay Stock Exchange | XBOM | INR |
+| India | National Stock Exchange of India | XNSE | INR |
+| Indonesia | Indonesia Stock Exchange | XIDX | IDR |
+| Ireland | Euronext Dublin | XDUB | EUR |
+| Israel | Tel Aviv Stock Exchange | XTAE | ILS |
+| Italy | Borsa Italiana / Milan Stock Exchange | XMIL | EUR |
+| Japan | Tokyo Stock Exchange | XTKS | JPY |
+| Kenya | Nairobi Securities Exchange | XNAI | KES |
+| Kuwait | Boursa Kuwait | XKUW | KWD |
+| Latvia | Nasdaq Riga | XRIS | EUR |
+| Lithuania | Nasdaq Vilnius | XLIT | EUR |
+| Luxembourg | Luxembourg Stock Exchange | XLUX | EUR |
+| Malaysia | Bursa Malaysia | XKLS | MYR |
+| Mexico | Mexican Stock Exchange | XMEX | MXN |
+| Morocco | Casablanca Stock Exchange | XCAS | MAD |
+| Netherlands | EURONEXT Amsterdam | XAMS | EUR |
+| New Zealand | New Zealand Exchange | XNZE | NZD |
+| Nigeria | Nigerian Exchange | XNSA | NGN |
+| Norway | Oslo Bors | XOSL | NOK |
+| Pakistan | Pakistan Stock Exchange | XPAK | PKR |
+| Peru | Bolsa de Valores de Lima | XLIM | PEN |
+| Philippines | Philippine Stock Exchange | XPHS | PHP |
+| Poland | Warsaw Stock Exchange | XWAR | PLN |
+| Portugal | Euronext Lisbon | XLIS | EUR |
+| Qatar | Qatar Stock Exchange | XQAT | QAR |
+| Romania | Bursa de Valori București | XBSE | RON |
+| Russia | Moscow Exchange | MISX | RUB |
+| Saudi Arabia | Saudi Exchange | XSAU | SAR |
+| Serbia | Belgrade Stock Exchange | XBEL | RSD |
+| Singapore | Singapore Exchange | XSES | SGD |
+| Slovenia | Ljubljana Stock Exchange | XLJU | EUR |
+| South Africa | Johannesburg Stock Exchange | XJSE | ZAR |
+| South Korea | Korea Exchange - KOSDAQ | XKOS | KRW |
+| South Korea | Korea Exchange - KOSPI | XKRX | KRW |
+| Spain | Bolsa de Madrid | XMAD | EUR |
+| Sri Lanka | Colombo Stock Exchange | XCOL | LKR |
+| Sweden | Nasdaq Stockholm | XSTO | SEK |
+| Sweden | Nordic Growth Market | XNGM | SEK |
+| Switzerland | SIX Swiss Exchange | XSWX | CHF |
+| Taiwan | Taipei Exchange | ROCO | TWD |
+| Taiwan | Taiwan Stock Exchange | XTAI | TWD |
+| Thailand | Stock Exchange of Thailand | XBKK | THB |
+| Tunisia | Bourse de Tunis | XTUN | TND |
+| Türkiye | Borsa Istanbul | XIST | TRY |
+| United Arab Emirates | Abu Dhabi Securities Exchange | XADS | AED |
+| United Arab Emirates | Dubai Financial Market | XDFM | AED |
+| United Kingdom | London Stock Exchange | XLON | GBP |
+| United States | NASDAQ | XNAS | USD |
+| United States | NYSE | XNYS | USD |
+| Venezuela | Bolsa de Valores de Caracas | XCAR | VES |
+| Vietnam | Hanoi Stock Exchange | XHNX | VND |
+| Vietnam | Ho Chi Minh City Stock Exchange | XSTC | VND |
+| Vietnam | Unlisted Public Company Market | HNXU | VND |
+| Crypto | BITUNIX | BITUNIX | — |
+| Crypto | BTCC | BTCC | — |
+| Crypto | BTSE | BTSE | — |
+| Crypto | BYDFi | BYDFI | — |
+| Crypto | Binance | BINANCE | — |
+| Crypto | Binance.US | BINANCEUS | — |
+| Crypto | BingX | BINGX | — |
+| Crypto | Bitazza | BITAZZA | — |
+| Crypto | Bitfinex | BITFINEX | — |
+| Crypto | Bitget | BITGET | — |
+| Crypto | Bithumb | BITHUMB | — |
+| Crypto | Bitkub | BITKUB | — |
+| Crypto | Bitrue | BITRUE | — |
+| Crypto | Bitso | BITSO | — |
+| Crypto | Bitstamp | BITSTAMP | — |
+| Crypto | Bitvavo | BITVAVO | — |
+| Crypto | BloFin | BLOFIN | — |
+| Crypto | Bybit | BYBIT | — |
+| Crypto | CoinJar | COINJAR | — |
+| Crypto | CoinSwitch | COINSWITCH | — |
+| Crypto | CoinW | COINW | — |
+| Crypto | Coinbase | COINBASE | — |
+| Crypto | Crypto.com | CRYPTOCOM | — |
+| Crypto | Deepcoin | DEEPCOIN | — |
+| Crypto | Delta Exchange India | DELTAIN | — |
+| Crypto | Deribit | DERIBIT | — |
+| Crypto | Gate | GATE | — |
+| Crypto | Gemini | GEMINI | — |
+| Crypto | HTX | HTX | — |
+| Crypto | KCEX | KCEX | — |
+| Crypto | Kraken | KRAKEN | — |
+| Crypto | KuCoin | KUCOIN | — |
+| Crypto | LBANK | LBANK | — |
+| Crypto | MEXC | MEXC | — |
+| Crypto | OKX | OKX | — |
+| Crypto | Phemex | PHEMEX | — |
+| Crypto | Pionex | PIONEX | — |
+| Crypto | Poloniex | POLONIEX | — |
+| Crypto | Toobit | TOOBIT | — |
+| Crypto | UpBit | UPBIT | — |
+| Crypto | WEEX | WEEX | — |
+| Crypto | WOO X | WOONETWORK | — |
+| Crypto | WhiteBIT | WHITEBIT | — |
+| Crypto | XT.com | XTCOM | — |
+| Crypto | Zoomex | ZOOMEX | — |
+| Crypto | bitFlyer | BITFLYER | — |
+
+</details>
+
 ## Tech Stack
 
 TypeScript full-stack app: a React client (`client/`) and server actions (`server/src/actions.ts`) backed by SQLite through Drizzle (`drizzle/`), with the accounting engine in `server/src/engine.ts`.
