@@ -205,6 +205,32 @@ Built for investors and traders wherever they trade — **70 countries, 81 stock
 
 TypeScript full-stack app: a React client (`client/`) and server actions (`server/src/actions.ts`) backed by SQLite through Drizzle (`drizzle/`), with the accounting engine in `server/src/engine.ts`.
 
+## Install Muse AI
+
+Asset Manager runs inside Muse, Meta's personal AI agent, so install Muse first:
+
+- **Web** — open https://muse.ai
+- **Android** — Google Play, search for Muse
+- **iOS** — App Store, search for Muse
+- **Mac** — download from https://ai.meta.com/muse/download/
+- **Chrome** — install Muse for Chrome from https://muse.ai/chrome-extension to use Muse in Chrome's side panel
+
+Sign in, then you can chat with your Muse agent and open the spaces it builds for you.
+
+## Deploy Asset Manager
+
+Asset Manager is a Muse TypeScript Space — it runs on the Muse Space runtime, not on a generic web host, and there is no `deploy` command in this repo.
+
+1. Install Muse AI (above).
+2. Download this repository (Code → Download ZIP) or clone it.
+3. In Muse, give the source to your Muse agent and ask it to deploy it as a new Space.
+4. The agent builds the Space (slug `asset-manager`) and enables the daily price-refresh job (`asset-manager-daily-prices` in `space.json`).
+5. Open the Space in Muse. A fresh install starts empty — install the bundled Demo journal (306 fictional trades) from inside the app to explore it, or add your own trades.
+
+> **Warning:** deleting a Space permanently deletes its database and data. And a new deploy reusing the `asset-manager` slug replaces the existing Space — check the slug before deploying, and export your data first if the Space holds real trades.
+
+The `bun install` / `bun run build` commands under Getting Started are for local development checks only. `bun install` needs the `@hatch/space-sdk` tarball, which only exists on the Muse hosting platform — see Getting Started.
+
 ## Getting Started
 
 ```sh
