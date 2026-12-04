@@ -37,13 +37,15 @@ Asset Manager is for you if you are...
 
 ## Features
 
-- ✅ Journal — buys, sells, deposits, withdrawals, dividends, fees, stock splits, and warrants/rights (grant → exercise → expiry), with guarded editing and deletion
+- ✅ Journal — buys, sells, deposits, withdrawals, dividends, broker fees, stock splits, and warrants/rights (grant → exercise → expiry), with guarded editing and deletion
 - ✅ Live prices — refreshed automatically on an adaptive interval
 - ✅ Delisted — mark a position delisted; it is zeroed and the remaining long cost is booked as a realized loss
-- ✅ Portfolio views — Home with market value, P&L, XIRR and a performance chart; Active Positions with per-position detail; History with the full ledger, CSV download, and printing
+- ✅ Portfolio views — Home with market value, P&L, XIRR and a performance chart; Active Positions with per-position detail; History with the full ledger, filter by activity type, search by ticker/label/ID, CSV download, and printing
 - ✅ Performance chart — total return valued day by day at historical closing prices, with a benchmark line (IHSG by default)
 - ✅ Profiles — multiple journals, each with its own trades, prices, FX rates, and settings
 - ✅ Multi-currency — base currency, editable FX rates, stablecoins pegged 1:1 to USD
+- ✅ Broker fees — default buy/sell fee % in Settings, editable on each trade; older trades keep their own fee snapshot
+- ✅ Short lists — pick which currencies and exchanges appear in the pickers (Settings → Currencies / Exchanges), so you only scroll through the ones you use
 - ✅ Appearance — server-side themes for header, navigation, and panels, plus page backgrounds including animated Ashfall and Snowfall
 
 ## Muse AI Agent
