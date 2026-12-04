@@ -1,7 +1,5 @@
 # Asset Manager
 
-Created by **John Paul Anderson**.
-
 **An AI-powered portfolio tracker and trading journal.** Record every trade, watch your portfolio grow, and ask your AI agent about it.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -9,6 +7,7 @@ Created by **John Paul Anderson**.
 [![Bun](https://img.shields.io/badge/Bun-000000?logo=bun&logoColor=white)](https://bun.sh)
 [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org)
 [![Drizzle ORM](https://img.shields.io/badge/Drizzle_ORM-C5F74F)](https://orm.drizzle.team)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
 Asset Manager is an AI-powered portfolio management and tracking application featuring Muse AI Agent, an intelligent assistant designed to manage portfolio data through natural language interactions. Users can create, view, update, and manage asset entries, maintain investment records, monitor portfolio performance, and organize asset allocations through an intuitive dashboard.
 
@@ -65,3 +64,7 @@ This project runs on the Muse Space runtime. Outside that runtime, the `@hatch/s
 ## Contributing
 
 Contributions are welcome — open an issue or a pull request.
+
+## License
+
+This project is licensed under the Apache License 2.0 — see the [LICENSE](LICENSE) file for details.
