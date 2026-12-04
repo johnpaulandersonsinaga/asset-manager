@@ -46,7 +46,7 @@ Asset Manager is for you if you are...
 - ✅ Multi-currency — base currency, editable FX rates, stablecoins pegged 1:1 to USD
 - ✅ Broker fees — default buy/sell fee % in Settings, editable on each trade; older trades keep their own fee snapshot
 - ✅ Short lists — pick which currencies and exchanges appear in the pickers (Settings → Currencies / Exchanges), so you only scroll through the ones you use
-- ✅ Appearance — server-side themes for header, navigation, and panels, plus page backgrounds including animated Ashfall and Snowfall
+- ✅ Appearance — server-side themes for header, navigation, and panels, plus page backgrounds including animated Ashfall and Snowfall, or upload your own background image
 
 ## Muse AI Agent
 
