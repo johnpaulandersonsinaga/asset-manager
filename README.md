@@ -2,8 +2,6 @@
   <img src="docs/logo.png" width="320" alt="Asset Manager logo">
 </p>
 
-# Asset Manager
-
 **An AI-powered portfolio tracker and trading journal.** Record every trade, watch your portfolio grow, and ask your AI agent about it.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
