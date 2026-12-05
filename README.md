@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/Asset%20Manager%20Muse%20Logo.png" width="320" alt="Asset Manager logo">
+  <img src="docs/logo.png" width="320" alt="Asset Manager logo">
 </p>
 
 # Asset Manager
