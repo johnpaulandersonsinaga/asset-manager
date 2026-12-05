@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/Asset%20Manager%20Muse%20Logo.png" width="320" alt="Asset Manager logo">
+</p>
+
 # Asset Manager
 
 **An AI-powered portfolio tracker and trading journal.** Record every trade, watch your portfolio grow, and ask your AI agent about it.
