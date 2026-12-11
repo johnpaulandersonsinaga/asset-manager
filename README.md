@@ -40,12 +40,14 @@ Asset Manager is for you if you are...
 ## Features
 
 - ✅ Journal — buys, sells, deposits, withdrawals, dividends, broker fees, stock splits, and warrants/rights (grant → exercise → expiry), with guarded editing and deletion
-- ✅ Live prices — refreshed automatically on an adaptive interval
+- ✅ Live prices — refreshed automatically on an adaptive interval (minimum 5 minutes, stretching up to 60 minutes while prices are unchanged)
 - ✅ Delisted — mark a position delisted; it is zeroed and the remaining long cost is booked as a realized loss
-- ✅ Portfolio views — Home with market value, P&L, XIRR and a performance chart; Active Positions with per-position detail; History with the full ledger, filter by activity type, search by ticker/label/ID, CSV download, and printing
+- ✅ Portfolio views — Home with market value, P&L, XIRR, a Deposit / Withdrawal / Net Cash Flow summary, and a performance chart; Active Positions with per-position detail; History with the full ledger, filter by activity type, search by ticker/label/ID, CSV download, and printing
+- ✅ Hideable panels — tap a page header to hide or show its panel: the equity details on Home, Active Positions, Transactions, and Settings
 - ✅ Performance chart — total return valued day by day at historical closing prices, with a benchmark line (IHSG by default)
 - ✅ Profiles — multiple journals, each with its own trades, prices, FX rates, and settings
-- ✅ Multi-currency — base currency, editable FX rates, stablecoins pegged 1:1 to USD
+- ✅ Multi-currency — base currency, editable FX rates, stablecoins pegged 1:1 to USD; amounts show the currency symbol (Rp for IDR)
+- ✅ Lots — quantities are entered in lots, 1 lot = 100 shares
 - ✅ Broker fees — default buy/sell fee % in Settings, editable on each trade; older trades keep their own fee snapshot
 - ✅ Short lists — pick which currencies and exchanges appear in the pickers (Settings → Currencies / Exchanges), so you only scroll through the ones you use
 - ✅ Appearance — server-side themes for header, navigation, and panels, plus page backgrounds including animated Ashfall and Snowfall, or upload your own background image
@@ -58,7 +60,7 @@ Talk to your portfolio in plain language. The built-in Muse AI Agent works throu
 - **Questions & reports** — ask about your portfolio ("How is AMRT doing?", "What is my XIRR?", "Show my best and worst performers") and it reads your live positions, P&L, and performance chart to answer
 - **Prices & currencies** — ask it to refresh prices or exchange rates, or to update an FX rate
 - **Profiles** — create, rename, switch, or delete a journal profile, or install the Demo journal
-- **Appearance** — change the header, panel, and navigation colors, reorder the Home panels, switch the background or the benchmark
+- **Appearance** — change the header, panel, and navigation colors, reorder the Home panels, hide or show a panel, switch the background or the benchmark
 
 The agent only touches your own journal data, and every change it makes goes through the same guarded edits as the app — oversell, later-short, and insufficient-cash checks still apply.
 
