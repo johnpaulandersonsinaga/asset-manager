@@ -18,11 +18,11 @@ Asset Manager is an AI-powered portfolio management and tracking application fea
 ## Screenshots
 
 <div align="center">
-  <img src="docs/screenshots/Screenshot_20261204-202251.Muse.png" width="180" alt="Home — Total Equity and Portfolio Performance">
+  <img src="docs/screenshots/Screenshot_20261212-060051.Muse.png" width="180" alt="Home — Total Equity, P&L and cash flow">
+  <img src="docs/screenshots/Screenshot_20261212-060046.Muse.png" width="180" alt="Home — Portfolio Performance chart and Best Performers">
   <img src="docs/screenshots/Screenshot_20261204-202258.Muse.png" width="180" alt="Home — Portfolio Overview, Best Performers and Asset Allocation">
-  <img src="docs/screenshots/Screenshot_20261204-202307.Muse.png" width="180" alt="Active Positions">
-  <img src="docs/screenshots/Screenshot_20261204-202319.Muse.png" width="180" alt="History — transaction ledger">
-  <img src="docs/screenshots/Screenshot_20261204-202314.Muse.png" width="180" alt="Position detail">
+  <img src="docs/screenshots/Screenshot_20261212-060114.Muse.png" width="180" alt="Settings — General, header and background">
+  <img src="docs/screenshots/Screenshot_20261212-060110.Muse.png" width="180" alt="Settings — Profiles">
 </div>
 
 *Screenshots show the bundled Demo journal — fictional sample data, not a real portfolio.*
