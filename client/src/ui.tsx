@@ -322,7 +322,7 @@ export function printReport(doc: {
   td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
   tbody tr:nth-child(even) { background: #f7f8fa; }
   .bar { margin-bottom: 16px; }
-  .bar button { font: inherit; font-size: 14px; font-weight: 600; padding: 10px 22px; border: 0; border-radius: 8px; background: #0d8a6d; color: #fff; cursor: pointer; }
+  .bar button { font: inherit; font-size: 14px; font-weight: 600; padding: 10px 22px; border: 1.5px solid rgba(255,255,255,.95); border-radius: 999px; background: radial-gradient(130% 100% at 50% -35%, rgba(255,255,255,.55), rgba(255,255,255,.16) 48%, rgba(255,255,255,0) 66%), linear-gradient(180deg, rgba(255,255,255,.3) 0%, rgba(255,255,255,.1) 45%, rgba(0,0,0,.04) 52%, rgba(0,0,0,.2) 100%), #0d8a6d; box-shadow: 0 4px 10px rgba(10,20,40,.22), inset 0 1px 1px rgba(255,255,255,.85), inset 0 -7px 10px rgba(0,0,0,.14); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); cursor: pointer; }
   @media print { .bar { display: none; } body { margin: 0; } }
 </style>
 </head>

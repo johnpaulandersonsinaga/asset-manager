@@ -46,14 +46,6 @@ export function saveDisplayPrefs(p: DisplayPrefs) {
   emit();
 }
 
-export function resetDisplayPrefs() {
-  saveDisplayPrefs({
-    currencies: [...DEFAULT_DISPLAY_CURRENCIES],
-    exchanges: [...DEFAULT_DISPLAY_EXCHANGES],
-  });
-}
-
-
 export function baseCurrenciesOf(refTable: RefRow[]): string[] {
   const set = new Set<string>(STABLECOINS);
   refTable.forEach((r) => {
@@ -69,7 +61,6 @@ export interface DisplayPrefsApi {
   shownCurrencies: string[];
   shownExchanges: RefRow[];
   save: (p: DisplayPrefs) => void;
-  reset: () => void;
 }
 
 export function useDisplayPrefs(refTable: RefRow[]): DisplayPrefsApi {
@@ -94,7 +85,6 @@ export function useDisplayPrefs(refTable: RefRow[]): DisplayPrefsApi {
       shownCurrencies: currencies,
       shownExchanges: refTable.filter((r) => exchanges.includes(r.mic)),
       save: saveDisplayPrefs,
-      reset: resetDisplayPrefs,
     };
 
   }, [refTable, version]);

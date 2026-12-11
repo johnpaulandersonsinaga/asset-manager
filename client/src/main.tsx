@@ -87,7 +87,7 @@ function Root() {
   let view;
   if (spaceView === "widget") {
     view = (
-      <ErrorBoundary label="widget" compact>
+      <ErrorBoundary compact>
         <Widget />
       </ErrorBoundary>
     );
@@ -95,13 +95,13 @@ function Root() {
     view = null;
   } else if (snapshot) {
     view = (
-      <ErrorBoundary label="widget" compact>
+      <ErrorBoundary compact>
         <Widget snapshotSize={snapshotWidgetSize()} />
       </ErrorBoundary>
     );
   } else {
     view = (
-      <ErrorBoundary label="app">
+      <ErrorBoundary>
         <App />
       </ErrorBoundary>
     );

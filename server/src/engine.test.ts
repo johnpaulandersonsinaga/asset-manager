@@ -1,8 +1,18 @@
 import { describe, expect, test } from "bun:test";
-import { createEngine, localDateKey, type Trade } from "./engine";
+import { createEngine, currencySymbolFor, localDateKey, type Trade } from "./engine";
 import demo from "./demo-seed.json";
-
-const ref = (demo as { refTable: unknown }).refTable as never;
+const ref = [
+  {
+    country: "INDONESIA",
+    country_code: "ID",
+    exchange: "Indonesia Stock Exchange",
+    mic: "XIDX",
+    suffix_yahoo: ".JK",
+    prefix_tradingview: "IDX:",
+    currency: "IDR",
+    currency_symbol: "Rp",
+  },
+];
 
 function journal(trades: Trade[]) {
   return createEngine({
@@ -83,6 +93,53 @@ describe("cash, cost basis and realized P&L (hand-computed)", () => {
   });
 });
 
+describe("quoteCurrency", () => {
+  const e = createEngine({
+    trades: [],
+    prices: {},
+    fxToIDR: { IDR: 1, INR: 198.4, USD: 16_000, USDT: 16_000 },
+    baseCurrency: "IDR",
+    buyFeePct: 0.15,
+    sellFeePct: 0.25,
+    positionStatus: {},
+    refTable: [
+      ...ref,
+      {
+        country: "CRYPTO",
+        country_code: "AE",
+        exchange: "Binance",
+        mic: "BNCX",
+        suffix_yahoo: "",
+        prefix_tradingview: "BINANCE:",
+        currency: "",
+        currency_symbol: "",
+      },
+    ],
+  });
+
+  test("an equity ticker ending in a currency code keeps the exchange currency (WINR is IDR, not INR)", () => {
+    expect(e.quoteCurrency("WINR", "XIDX")).toBe("IDR");
+    const winrBuy: Trade = {
+      id: "TRX-00009",
+      seq: 9,
+      date: "2026-12-10",
+      action: "BUY",
+      ticker: "WINR",
+      mic: "XIDX",
+      qty: 71_300,
+      price: 14,
+      feePct: 0.15,
+      fxToIDR: 1,
+    };
+    expect(e.tradeFxToIDR(winrBuy)).toBe(1);
+  });
+
+  test("crypto pairs still resolve their quote currency from the ticker suffix", () => {
+    expect(e.quoteCurrency("BTCUSDT", "BNCX")).toBe("USDT");
+    expect(e.quoteCurrency("BTC", "BNCX")).toBe("");
+  });
+});
+
 describe("XIRR", () => {
   const e = journal([DEPOSIT]);
 
@@ -114,6 +171,26 @@ describe("XIRR", () => {
 
   test("an unparseable date yields null instead of NaN", () => {
     expect(e.xirr([{ amount: -100, date: "not a date" }, { amount: 110, date: "2025-01-01" }])).toBeNull();
+  });
+});
+
+describe("currencySymbolFor", () => {
+  test("IDR displays as Rp, other currencies keep their own symbol", () => {
+    expect(currencySymbolFor("IDR")).toBe("Rp");
+    expect(currencySymbolFor("USD")).toBe("$");
+    expect(currencySymbolFor("EUR")).toBe("€");
+    expect(currencySymbolFor("SGD")).toBe("S$");
+  });
+
+  test("a stored reference-table symbol wins, except IDR stays Rp", () => {
+    expect(currencySymbolFor("USD", "US$")).toBe("US$");
+    expect(currencySymbolFor("IDR", "IDR")).toBe("Rp");
+    expect(currencySymbolFor("USD", "")).toBe("$");
+  });
+
+  test("unknown codes fall back to the code, empty stays empty", () => {
+    expect(currencySymbolFor("XYZ")).toBe("XYZ");
+    expect(currencySymbolFor("")).toBe("");
   });
 });
 

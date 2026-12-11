@@ -56,7 +56,8 @@ export const BACKGROUND_SIZE_OPTIONS: BackgroundSizeOption[] = [
   { id: "fit", name: "Fit", note: "Fits the image width to the area" },
 ];
 
-export const DEFAULT_BACKGROUND_SIZE: BackgroundSize = "cover";
+export const DEFAULT_BACKGROUND_SIZE: BackgroundSize = "tile";
+export const DEFAULT_BACKGROUND_CHOICE: BackgroundChoice = "ashfall";
 
 const ALL_SIZES: readonly string[] = [
   "auto",
@@ -191,13 +192,13 @@ export function applyStoredBackground() {
         );
         return;
       }
-      applyBackground("snowfall", DEFAULT_BACKGROUND_SIZE);
+      applyBackground(DEFAULT_BACKGROUND_CHOICE, DEFAULT_BACKGROUND_SIZE);
       return;
     }
   } catch {
 
   }
-  applyBackground("snowfall", DEFAULT_BACKGROUND_SIZE);
+  applyBackground(DEFAULT_BACKGROUND_CHOICE, DEFAULT_BACKGROUND_SIZE);
 }
 
 export interface BackgroundData {

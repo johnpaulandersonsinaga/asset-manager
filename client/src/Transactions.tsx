@@ -4,6 +4,7 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import { api, type ApiResponse } from "./api";
 import type { Actions } from "../../server/src/actions";
 import {
+currencySymbolFor,
 formatMoney,
 formatValue,
 localDateKey,
@@ -19,8 +20,7 @@ unitWord,
 usePurchaseUnit,
 type PurchaseUnitSetting,
 } from "./purchaseUnit";
-import { headerBarStyle, useHeaderSettings } from "./headerColors";
-import { shellVars, useShellSettings } from "./shellStyle";
+import { PageHead, usePanelToggle } from "./PageHead";
 import {
 ConfirmDialog,
 ExchangeSelect,
@@ -299,7 +299,7 @@ export function TradeForm({
 
   return (
     <>
-    <Modal title={editing ? `Edit ${editTrade?.id}` : "Add Transaction"} onClose={onClose}>
+    <Modal title={editing ? `Edit ${editTrade?.id}` : "New Transaction"} onClose={onClose}>
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Date">
@@ -341,7 +341,7 @@ export function TradeForm({
             >
               <option value="GRANT">Free grant</option>
               <option value="EXERCISE">Exercise (redeem into shares)</option>
-              <option value="EXPIRED">Expired (warrant hangus)</option>
+              <option value="EXPIRED">Expired (warrant worthless)</option>
             </select>
           </Field>
         )}
@@ -420,8 +420,7 @@ export function TradeForm({
                 </div>
                 {feePreview && (
                   <p className="text-xs" style={{ color: "var(--dim)" }}>
-                    Net amount after fee: {formatMoney(feePreview.net, "")}
-                    {quoteCcy ? ` ${quoteCcy}` : ""}
+                    Net amount after fee: {withSym(symFor(data?.refTable, quoteCcy), formatMoney(feePreview.net, ""))}
                   </p>
                 )}
               </>
@@ -650,25 +649,70 @@ function fmtAmt(v: number): string {
   return formatValue(Math.abs(v));
 }
 
+// Amounts show the currency symbol (Rp, $, ...); the code itself stays
+// in labels, selectors and exports.
+function symFor(refTable: StateData["refTable"] | undefined, ccy: string): string {
+  return currencySymbolFor(ccy, refTable?.find((r) => r.currency === ccy)?.currency_symbol);
+}
+
+function withSym(sym: string, body: string): string {
+  return sym ? `${sym} ${body}` : body;
+}
+
 function signedAmount(
   t: TradeRow,
-  ccy: string,
+  sym: string,
   setting: PurchaseUnitSetting,
   feePctFor: (t: TradeRow) => number,
 ): { text: string; pos: boolean } {
-  const n = (v: number) => fmtAmt(v);
+  const n = (v: number) => withSym(sym, fmtAmt(v));
   const f = tradeFigures(t, feePctFor);
-  if (t.action === "BUY") return { text: `\u2212${n(f.net)} ${ccy}`.trim(), pos: false };
-  if (t.action === "SELL") return { text: `+${n(f.net)} ${ccy}`.trim(), pos: true };
-  if (t.action === "DEPOSIT" || t.action === "DIVIDEND") return { text: `+${n(t.amount ?? 0)} ${ccy}`.trim(), pos: true };
-  if (t.action === "WITHDRAW" || t.action === "FEE") return { text: `\u2212${n(t.amount ?? 0)} ${ccy}`.trim(), pos: false };
+  if (t.action === "BUY") return { text: `\u2212${n(f.net)}`, pos: false };
+  if (t.action === "SELL") return { text: `+${n(f.net)}`, pos: true };
+  if (t.action === "DEPOSIT" || t.action === "DIVIDEND") return { text: `+${n(t.amount ?? 0)}`, pos: true };
+  if (t.action === "WITHDRAW" || t.action === "FEE") return { text: `\u2212${n(t.amount ?? 0)}`, pos: false };
   return { text: `${fmtQtyInUnit(t.qty, setting)} ${unitWord(setting)}`, pos: false };
+}
+
+// Total of the currently displayed (filtered + searched) rows, using the
+// same signed amounts the rows show. Money is totalled per currency, never
+// summed across currencies; warrant/right rows show quantity, so their
+// total is a quantity too.
+function filteredTotalText(
+  rows: TradeRow[],
+  filter: string,
+  data: StateData,
+  setting: PurchaseUnitSetting,
+  feePctFor: (t: TradeRow) => number,
+): string | null {
+  if (filter === "ALL") return null;
+  if (filter === "WARRANT" || filter === "RIGHT") {
+    const qty = rows.reduce((sum, t) => sum + (t.qty ?? 0), 0);
+    return `${fmtQtyInUnit(qty, setting)} ${unitWord(setting)}`;
+  }
+  if (rows.length === 0) return "0 amount";
+  const byCurrency = new Map<string, number>();
+  for (const t of rows) {
+    const ccy = t.currency || data.refTable.find((r) => r.mic === t.mic)?.currency || "";
+    const f = tradeFigures(t, feePctFor);
+    const signed =
+      t.action === "BUY"
+        ? -f.net
+        : t.action === "SELL"
+          ? f.net
+          : t.action === "WITHDRAW" || t.action === "FEE"
+            ? -(t.amount ?? 0)
+            : (t.amount ?? 0);
+    byCurrency.set(ccy, (byCurrency.get(ccy) ?? 0) + signed);
+  }
+  return [...byCurrency.entries()]
+    .map(([ccy, total]) => `${total < 0 ? "\u2212" : "+"}${withSym(symFor(data.refTable, ccy), fmtAmt(total))}`)
+    .join(" \u2022 ");
 }
 
 export function TransactionsView({ focus = "" }: { focus?: string }) {
   const { data, engine } = useJournal();
-  const headerSettings = useHeaderSettings();
-  const shellSettings = useShellSettings();
+  const [toolsOpen, toggleTools] = usePanelToggle("history");
   const purchaseUnit = usePurchaseUnit();
   const feePctFor = (t: TradeRow): number =>
     engine ? engine.feePctFor(t) : (t.feePct ?? 0);
@@ -700,6 +744,7 @@ export function TransactionsView({ focus = "" }: { focus?: string }) {
 
   if (!data) return null;
 
+  const totalText = filteredTotalText(rows as TradeRow[], filter, data, purchaseUnit, feePctFor);
 
   const filterDefs: [string, string][] = [
     ["ALL", "All"],
@@ -775,15 +820,22 @@ export function TransactionsView({ focus = "" }: { focus?: string }) {
     <div className="pf">
       {}
       <div className="pf-top">
-        <header className="pf-head" style={headerBarStyle(headerSettings)}>
-          <div className="pf-head-title">History</div>
-        </header>
+        <PageHead
+          title="Transactions"
+          panelId="history-tools"
+          open={toolsOpen}
+          onToggle={() => {
+            setToolsMenu(null);
+            toggleTools();
+          }}
+        >
+        <>
         <div className="pf-tools">
           <label className="sbox pf-search">
             <IconSearch />
             <input
               type="search"
-              aria-label="Search history"
+              aria-label="Search transactions"
               placeholder="Search ticker / label / ID…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -797,7 +849,7 @@ export function TransactionsView({ focus = "" }: { focus?: string }) {
           <button
             type="button"
             className="pf-filter-btn"
-            aria-label="Filter, download or print history"
+            aria-label="Filter, download or print transactions"
             aria-haspopup="menu"
             aria-expanded={toolsMenu !== null}
             onClick={(e) => {
@@ -808,6 +860,12 @@ export function TransactionsView({ focus = "" }: { focus?: string }) {
             <IconMoreVertical />
           </button>
         </div>
+        {}
+        <div className="pf-countbar tnum">
+          {rows.length} transactions{totalText ? ` \u2022 ${totalText}` : ""}
+        </div>
+        </>
+        </PageHead>
       </div>
       {toolsMenu && (
         <>
@@ -854,22 +912,25 @@ export function TransactionsView({ focus = "" }: { focus?: string }) {
         </>
       )}
       <div className="stack">
-        <section className="grp tbl-surface" style={{ padding: "2px 16px 6px" }}>
-          {rows.length === 0 && <div className="empty">No transactions match.</div>}
+        {rows.length === 0 ? (
+          <div className="empty">No transactions match.</div>
+        ) : (
+          <section className="grp tbl-surface" style={{ padding: "2px 16px 6px" }}>
           {rows.map((t) => {
             const month = fmtMonth(t.date);
             const head = month !== lastMonth;
             lastMonth = month;
             const badges = tradeBadges(t as TradeRow, data);
             const ccy = t.currency || data.refTable.find((r) => r.mic === t.mic)?.currency || "";
-            const amt = signedAmount(t as TradeRow, ccy, purchaseUnit, feePctFor);
+            const sym = symFor(data.refTable, ccy);
+            const amt = signedAmount(t as TradeRow, sym, purchaseUnit, feePctFor);
             const isTrade = t.action === "BUY" || t.action === "SELL";
             const f = tradeFigures(t as TradeRow, feePctFor);
             const isExercise =
               (t.action === "WARRANT" || t.action === "RIGHT") && t.subAction === "EXERCISE";
             const sub = [
               fmtDay(t.date),
-              isTrade ? `${fmtQtyInUnit(t.qty, purchaseUnit)} ${unitWord(purchaseUnit)} @ ${formatMoney(t.price, "")} ${ccy}`.trim() : t.label || "",
+              isTrade ? `${fmtQtyInUnit(t.qty, purchaseUnit)} ${unitWord(purchaseUnit)} @ ${withSym(sym, formatMoney(t.price, ""))}` : t.label || "",
             ]
               .filter(Boolean)
               .join(" · ");
@@ -953,7 +1014,7 @@ export function TransactionsView({ focus = "" }: { focus?: string }) {
                           <div>
                             <div className="k">Amount</div>
                             <div className="v tnum">
-                              {formatMoney(t.amount, "")} {t.currency || ""}
+                              {withSym(symFor(data.refTable, t.currency || ""), formatMoney(t.amount, ""))}
                             </div>
                           </div>
                         )}
@@ -981,13 +1042,8 @@ export function TransactionsView({ focus = "" }: { focus?: string }) {
               </div>
             );
           })}
-        </section>
-        {}
-        <div aria-hidden="true" style={{ height: 40 }} />
-      </div>
-      {}
-      <div className="pf-countbar" style={shellVars(shellSettings)}>
-        {rows.length} transactions
+          </section>
+        )}
       </div>
       {editTrade && (
         <TradeForm editTrade={editTrade} onClose={() => setEditTrade(null)} />

@@ -12,13 +12,14 @@ type ReactNode,
 import { api } from "./api";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
-import { formatPct, formatValue, localDateKey, type SnapshotRow } from "../../server/src/engine";
+import { currencySymbolFor, formatPct, formatValue, localDateKey, type SnapshotRow } from "../../server/src/engine";
 import { JournalProvider, useJournal, useMoney, type SeriesPt } from "./journal";
 import { TradeForm, TransactionsView } from "./Transactions";
 import { SettingsView } from "./Settings";
 import { benchmarkDef } from "./benchmark";
 import { PeriodBucketer, lttbIndices, resolutionForSpan, type Resolution } from "./chartSeries";
 import { headerBarStyle, useHeaderSettings } from "./headerColors";
+import { Collapse, PageHead, usePanelToggle } from "./PageHead";
 import { shellVars, useShellSettings } from "./shellStyle";
 import { tableVars, useTableSettings } from "./tableStyle";
 import { AshfallField } from "./AshfallField";
@@ -87,7 +88,7 @@ function scrollPageToTop() {
 const NAV: { id: View; label: string; Icon: (p: { size?: number }) => ReactNode }[] = [
   { id: "home", label: "Home", Icon: IconHome },
   { id: "portfolio", label: "Portfolio", Icon: IconList },
-  { id: "transactions", label: "History", Icon: IconFileClock },
+  { id: "transactions", label: "Transactions", Icon: IconFileClock },
   { id: "settings", label: "Settings", Icon: IconSettings },
 ];
 
@@ -126,10 +127,19 @@ function Shell() {
     setView("transactions");
   };
 
+  // Manual navigation is a fresh start: a ticker focus set by goTx applies
+  // only to that one jump into Transactions. Without clearing it here, the
+  // focus survived in Shell state and re-filtered the list every time the
+  // user came back to Transactions via the bottom nav.
+  const navigate = (v: View) => {
+    setTxFocus("");
+    setView(v);
+  };
+
   const ready = !!data && data.seeded;
 
 
-  const PRICE_INTERVAL_MIN_MS = 2 * 60_000;
+  const PRICE_INTERVAL_MIN_MS = 5 * 60_000;
   const PRICE_INTERVAL_MAX_MS = 60 * 60_000;
   const PRICE_INTERVAL_GROWTH = 1.5;
   const priceIntervalRef = useRef(PRICE_INTERVAL_MIN_MS);
@@ -350,10 +360,10 @@ function Shell() {
               />
             )}
             {view === "portfolio" && <PortfolioView goTx={goTx} />}
-            {view === "transactions" && <TransactionsView focus={txFocus} />}
+            {view === "transactions" && <TransactionsView key={txFocus} focus={txFocus} />}
             {view === "settings" && <SettingsView />}
           </main>
-          <BottomNav view={view} setView={setView} onAdd={() => setAddOpen(true)} />
+          <BottomNav view={view} setView={navigate} onAdd={() => setAddOpen(true)} />
           {addOpen && <TradeForm onClose={() => setAddOpen(false)} />}
         </>
       )}
@@ -438,7 +448,7 @@ function BottomNav({
 
 
 type PanelId = "chart" | "overview" | "performers" | "allocation";
-const PANEL_ORDER_DEFAULT: PanelId[] = ["chart", "overview", "performers", "allocation"];
+const PANEL_ORDER_DEFAULT: PanelId[] = ["chart", "performers", "overview", "allocation"];
 
 const RANGES: [string, number | null][] = [
   ["1W", 7],
@@ -809,6 +819,7 @@ function HomeView({
 
   const headerSettings = useHeaderSettings();
   const headerColor = headerSettings.color;
+  const [detailOpen, toggleDetail] = usePanelToggle("home");
 
 
   const series = realizedSeries;
@@ -1075,6 +1086,9 @@ function HomeView({
   const unreal = snap.mv - snap.cost;
   const equity = snap.cash + snap.mv;
   const ret = snap.returnOnDeposits;
+  const deposits = snap.grossDeposits;
+  const withdrawals = snap.grossWithdrawals;
+  const netCashFlow = snap.netContrib;
   const allocParts: [string, number, string][] = [
     ["Stocks", snap.allocStocks, "c-stock"],
     ["Crypto", snap.allocCrypto, "c-crypto"],
@@ -1087,36 +1101,42 @@ function HomeView({
   return (
     <div>
       <section
-        className={"hero" + (headerColor ? " flat" : "")}
+        className={"hero hero-toggle" + (detailOpen ? "" : " hero-closed") + (headerColor ? " flat" : "")}
         style={headerBarStyle(headerSettings)}
         aria-label="Account summary"
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("button")) return;
+          toggleDetail();
+        }}
       >
-        <div className="hero-label-row">
-          <div className="hero-label">
-            Total Equity
+        <Collapse id="home-equity-details" open={detailOpen}>
+        <div className="hero-main">
+          <div className="hero-label-row">
+            <div className="hero-label">
+              Total Equity
+              <button
+                type="button"
+                className="hero-eye"
+                aria-label={hide ? "Show values" : "Hide values"}
+                onClick={() => setHide(!hide)}
+              >
+                {hide ? <IconEyeOff /> : <IconEye />}
+              </button>
+            </div>
+            {}
             <button
               type="button"
-              className="hero-eye"
-              aria-label={hide ? "Show values" : "Hide values"}
-              onClick={() => setHide(!hide)}
+              id="refreshBtn"
+              className="hero-refresh"
+              aria-label="Refresh prices"
+              aria-busy={refreshing}
+              onClick={() => {
+                if (!refreshing) onManualRefresh();
+              }}
             >
-              {hide ? <IconEyeOff /> : <IconEye />}
+              <RefreshLoader animating={refreshing} />
             </button>
           </div>
-          {}
-          <button
-            type="button"
-            id="refreshBtn"
-            className="hero-refresh"
-            aria-label="Refresh prices"
-            aria-busy={refreshing}
-            onClick={() => {
-              if (!refreshing) onManualRefresh();
-            }}
-          >
-            <RefreshLoader animating={refreshing} />
-          </button>
-        </div>
         <div className="hero-value tnum">
           {moneyCompact(equity)}
           {snap.missing > 0 && !hide ? " +?" : ""}
@@ -1168,6 +1188,37 @@ function HomeView({
               )}
             </div>
           </div>
+          <div className="hero-trio">
+            <div>
+              <div className="k">Deposit</div>
+              <div className="v tnum">{moneyCompact(deposits)}</div>
+            </div>
+            <div>
+              <div className="k">Withdrawal</div>
+              <div className="v tnum">{moneyCompact(withdrawals)}</div>
+            </div>
+            <div>
+              <div className="k">Net Cash Flow</div>
+              <div className={"v tnum " + pnlClsHero(netCashFlow)}>{moneyCompact(netCashFlow)}</div>
+            </div>
+          </div>
+        </div>
+        </div>
+        </Collapse>
+        <div
+          className="hero-strip"
+          role="button"
+          tabIndex={0}
+          aria-expanded={detailOpen}
+          aria-controls="home-equity-details"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleDetail();
+            }
+          }}
+        >
+          <span className="hero-strip-title">Home</span>
         </div>
       </section>
 
@@ -1303,8 +1354,8 @@ const quoteSym = (
   ccy: string,
 ): string => {
   const hit = refTable?.find((x) => x.currency === ccy);
-  const s = (hit?.currency_symbol || (ccy === "IDR" ? "Rp" : "")).trim();
-  return s ? s + " " : ccy ? ccy + " " : "";
+  const s = currencySymbolFor(ccy, hit?.currency_symbol);
+  return s ? s + " " : "";
 };
 
 const nativeDiffers = (r: SnapshotRow): boolean =>
@@ -1321,7 +1372,7 @@ const qtyInUnit = (shares: number, setting: PurchaseUnitSetting): string =>
 function PortfolioView({ goTx }: { goTx: (t: string) => void }) {
   const { snap, data, hide } = useJournal();
   const { money0, qty, sym } = useMoney();
-  const headerSettings = useHeaderSettings();
+  const [toolsOpen, toggleTools] = usePanelToggle("positions");
   const purchaseUnit = usePurchaseUnit();
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<{ k: SortKey; dir: 1 | -1 }>({ k: "ticker", dir: 1 });
@@ -1426,9 +1477,16 @@ function PortfolioView({ goTx }: { goTx: (t: string) => void }) {
     <div className="pf">
       {}
       <div className="pf-top">
-        <header className="pf-head" style={headerBarStyle(headerSettings)}>
-          <div className="pf-head-title">Active Positions</div>
-        </header>
+        <PageHead
+          title="Active Positions"
+          panelId="positions-tools"
+          open={toolsOpen}
+          onToggle={() => {
+            setToolsMenu(null);
+            toggleTools();
+          }}
+        >
+        <>
         <div className="pf-tools">
           <label className="sbox pf-search">
             <IconSearch />
@@ -1459,6 +1517,9 @@ function PortfolioView({ goTx }: { goTx: (t: string) => void }) {
             <IconMoreVertical />
           </button>
         </div>
+        <div className="pf-countbar">{(groups[0]?.[1].length ?? 0)} active positions</div>
+        </>
+        </PageHead>
       </div>
       {toolsMenu && (
         <>
@@ -1489,11 +1550,7 @@ function PortfolioView({ goTx }: { goTx: (t: string) => void }) {
       )}
 
       <div className="stack">
-        {rows.length === 0 && (
-          <section className="grp tbl-surface">
-            <div className="empty">No positions match.</div>
-          </section>
-        )}
+        {rows.length === 0 && <div className="empty">No positions match.</div>}
         {groups.map(([title, list]) =>
           list.length === 0 ? null : (
             <div key={title} style={{ display: "flex", flexDirection: "column", gap: 8 }}>

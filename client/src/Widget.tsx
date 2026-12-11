@@ -200,7 +200,23 @@ const moneyCompact = (sym: string, n: number | null | undefined): string => {
   return (n < 0 ? "-" : "") + s + body;
 };
 
+const moneyShort = (sym: string, n: number | null | undefined): string => {
+  if (n === null || n === undefined || Number.isNaN(n)) return "—";
+  const s = sym.endsWith(" ") ? sym : sym + " ";
+  const a = Math.abs(n);
+  const scaled = (v: number, dec: number, suffix: string): string =>
+    v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suffix;
+  let body: string;
+  if (a >= 1e12) body = scaled(a / 1e12, 2, "T");
+  else if (a >= 1e9) body = scaled(a / 1e9, 2, "B");
+  else if (a >= 1e6) body = scaled(a / 1e6, 2, "M");
+  else if (a >= 1e3) body = scaled(a / 1e3, 1, "K");
+  else body = formatValue(a);
+  return (n < 0 ? "-" : "") + s + body;
+};
+
 function HeroPanel({ data, compact }: { data: PanelData; compact: boolean }) {
+  const money = compact ? moneyShort : moneyCompact;
   return (
     <section className="card widget-panel widget-hero" aria-label="Account summary">
       <div className="wh-glass">
@@ -210,23 +226,24 @@ function HeroPanel({ data, compact }: { data: PanelData; compact: boolean }) {
             <span className="wh-xirr">
               XIRR{" "}
               <b className={pnlCls(data.xirr)}>
-                {data.xirr > 0 ? "↗" : data.xirr < 0 ? "↘" : "→"} {pct2(data.xirr)}
+                {data.xirr > 0 ? "↗" : data.xirr < 0 ? "↘" : "→"}{" "}
+                {compact ? `${data.xirr.toFixed(1)}%` : pct2(data.xirr)}
               </b>
             </span>
           )}
         </div>
-        <div className="wh-value tnum">{moneyCompact(data.sym, data.marketValue)}</div>
+        <div className="wh-value tnum">{money(data.sym, data.marketValue)}</div>
       </div>
       {compact ? (
         <div className="wh-grid">
           <div>
             <div className="k">Total Equity</div>
-            <div className="v tnum">{moneyCompact(data.sym, data.totalEquity)}</div>
+            <div className="v tnum">{money(data.sym, data.totalEquity)}</div>
           </div>
           <div>
             <div className="k">Unrealized P&amp;L</div>
             <div className={"v tnum " + pnlCls(data.unrealizedPnl)}>
-              {moneyCompact(data.sym, data.unrealizedPnl)}
+              {money(data.sym, data.unrealizedPnl)}
             </div>
           </div>
         </div>
@@ -436,7 +453,7 @@ export function Widget({ snapshotSize }: { snapshotSize?: WidgetSize }) {
   } else if (!data.seeded) {
     body = (
       <section className="card widget-panel widget-center" aria-label="Asset Manager">
-        Asset Manager — open the app to install the Demo journal.
+        Asset Manager. Open the app to create or import a profile.
       </section>
     );
   } else if (data.panel === "hero") {

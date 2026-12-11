@@ -47,6 +47,30 @@ export interface RefRow {
   currency_symbol: string;
 }
 
+// Display symbols only: amounts are shown with the currency's symbol
+// (IDR -> "Rp", USD -> "$"), while codes stay in use internally for FX,
+// base currency and quote currency. A symbol stored in the reference
+// table wins over this fallback mapping.
+export const CURRENCY_SYMBOLS: Record<string, string> = {
+  IDR: "Rp", USD: "$", EUR: "€", GBP: "£", JPY: "¥", CNY: "CN¥",
+  HKD: "HK$", AUD: "A$", CAD: "C$", NZD: "NZ$", SGD: "S$", MYR: "RM",
+  THB: "฿", PHP: "₱", VND: "₫", KRW: "₩", TWD: "NT$", INR: "₹",
+  PKR: "Rs", BDT: "৳", LKR: "Rs", NGN: "₦", ZAR: "R", EGP: "E£",
+  SAR: "﷼", KWD: "د.ك", ILS: "₪", TRY: "₺", RUB: "₽", PLN: "zł",
+  RON: "lei", BGN: "лв", DKK: "kr", NOK: "kr", SEK: "kr", CHF: "Fr.",
+  BRL: "R$", MXN: "Mex$", CLP: "CL$", ARS: "AR$", COP: "CO$",
+  PEN: "S/", AED: "د.إ", QAR: "ر.ق", USDT: "₮", USDC: "$", DAI: "◈",
+};
+
+export function currencySymbolFor(code: string, preferred?: string | null): string {
+  const ccy = (code || "").trim().toUpperCase();
+  if (!ccy) return "";
+  if (ccy === "IDR") return "Rp";
+  const stored = (preferred || "").trim();
+  if (stored && stored.toUpperCase() !== ccy) return stored;
+  return CURRENCY_SYMBOLS[ccy] || ccy;
+}
+
 export interface EngineState {
   trades: Trade[];
   prices: Record<string, PriceEntry>;
@@ -130,18 +154,18 @@ function tradeDateValue(value: string | undefined | null): number {
   const namedParts = text.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/i);
   if (namedParts) {
     const months: Record<string, number> = {
-      jan: 0, januari: 0, january: 0,
-      feb: 1, februari: 1, february: 1,
-      mar: 2, maret: 2, march: 2,
+      jan: 0, january: 0,
+      feb: 1, february: 1,
+      mar: 2, march: 2,
       apr: 3, april: 3,
-      mei: 4, may: 4,
-      jun: 5, juni: 5, june: 5,
-      jul: 6, juli: 6, july: 6,
-      agt: 7, agu: 7, agustus: 7, aug: 7, august: 7,
+      may: 4,
+      jun: 5, june: 5,
+      jul: 6, july: 6,
+      aug: 7, august: 7,
       sep: 8, september: 8,
-      okt: 9, oktober: 9, oct: 9, october: 9,
+      oct: 9, october: 9,
       nov: 10, november: 10,
-      des: 11, desember: 11, dec: 11, december: 11,
+      dec: 11, december: 11,
     };
     const month = months[(namedParts[2] ?? "").toLowerCase()];
     if (month !== undefined) {
@@ -241,6 +265,7 @@ export interface Snapshot {
   cashIDR: number;
   netContrib: number;
   grossDeposits: number;
+  grossWithdrawals: number;
   totalPnl: number;
   returnOnDeposits: number | null;
   income: number;
@@ -294,14 +319,14 @@ export function createEngine(state: EngineState) {
   });
   const CCY_SYMBOL: Record<string, string> = {};
   state.refTable.forEach((r) => {
-    CCY_SYMBOL[r.currency] = r.currency_symbol;
+    if (r.currency) CCY_SYMBOL[r.currency] = currencySymbolFor(r.currency, r.currency_symbol);
   });
   CCY_SYMBOL["IDR"] = "Rp";
 
   let xirrIncomplete = false;
 
   function baseSymbol(): string {
-    return CCY_SYMBOL[baseCurrency] || baseCurrency + " ";
+    return CCY_SYMBOL[baseCurrency] || currencySymbolFor(baseCurrency) || baseCurrency + " ";
   }
 
   function currencyOf(mic: string | undefined | null): string {
@@ -317,6 +342,13 @@ export function createEngine(state: EngineState) {
   function quoteCurrency(ticker: string | undefined | null, mic: string | undefined | null): string {
     const live = prices[getYahooSymbol(ticker || "", mic || "")];
     if (live && live.currency) return String(live.currency).toUpperCase();
+    // The exchange's currency wins over the ticker-suffix guess below: an
+    // equity ticker can end in a currency code by coincidence (WINR on XIDX
+    // ends in "INR" but trades in IDR), and guessing from the suffix priced
+    // its BUY at the INR rate. The suffix guess is only for listings whose
+    // exchange has no currency of its own — crypto pairs like BTCUSDT.
+    const exchangeCurrency = currencyOf(mic);
+    if (exchangeCurrency) return exchangeCurrency;
     const t = String(ticker || "").toUpperCase();
     const quotes = [
       "USDT", "USDC", "DAI", "USD", "EUR", "KRW", "JPY", "GBP", "AUD", "CAD",
@@ -325,7 +357,7 @@ export function createEngine(state: EngineState) {
     for (const q of quotes) {
       if (t.length > q.length && t.endsWith(q)) return q;
     }
-    return currencyOf(mic);
+    return "";
   }
 
   function tradeFxToIDR(t: Trade): number {
@@ -1046,6 +1078,13 @@ export function createEngine(state: EngineState) {
     });
     return sum;
   }
+  function grossWithdrawalsIDR(): number {
+    let sum = 0;
+    trades.forEach((t) => {
+      if (t.action === "WITHDRAW") sum += (t.amount ?? 0) * tradeFxToIDR(t);
+    });
+    return sum;
+  }
   function xirr(cashflows: { amount: number; date: string }[], guess = 0.1): number | null {
     if (!cashflows || cashflows.length < 2) return null;
     if (cashflows.some((cf) => !Number.isFinite(tradeDateValue(cf.date)))) return null;
@@ -1372,6 +1411,7 @@ export function createEngine(state: EngineState) {
       cashIDR,
       netContrib,
       grossDeposits: grossDepositsIDR() / baseRate,
+      grossWithdrawals: grossWithdrawalsIDR() / baseRate,
       totalPnl: cashBase + mv - netContrib,
       returnOnDeposits: grossDepositsIDR() > 0 ? ((cashBase + mv - netContrib) / (grossDepositsIDR() / baseRate)) * 100 : null,
       income: totalIncomeIDR() / baseRate,
@@ -1422,6 +1462,7 @@ export function createEngine(state: EngineState) {
     sellLaterShortInfo,
     minRunningQty,
     grossDepositsIDR,
+    grossWithdrawalsIDR,
     xirr,
     xirrTimeSpanDays,
     buildXirrCashflows,

@@ -1,4 +1,4 @@
-const TARGETS = ".nav-shell, .nav-add, .pf-head, .hero, .msg, .pf-countbar";
+const TARGETS = ".nav-shell, .nav-add, .pf-head, .hero, .msg, .lg-label-tab";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MAX_MAP_SIDE = 256;
 
@@ -19,12 +19,8 @@ function specFor(el: Element, w: number, h: number): Spec {
   if (el.classList.contains("nav-shell") || el.classList.contains("nav-add")) {
     return { radius: null, bezel: 28, bottomOnly: false };
   }
-  if (el.classList.contains("hero")) {
+  if (el.classList.contains("hero") || el.classList.contains("pf-head")) {
     return { radius: 0, bezel: 44, bottomOnly: true };
-  }
-  if (el.classList.contains("pf-head")) {
-    const r = parseFloat(getComputedStyle(el).borderBottomLeftRadius) || 0;
-    return { radius: r, bezel: 34, bottomOnly: false, openTop: true };
   }
 
 
@@ -98,14 +94,79 @@ export function buildMapPixels(
   return out;
 }
 
+/**
+ * Real bevel for the header labels. Everything is derived from the glyph
+ * alpha, so shadows land only OUTSIDE the letters and highlights only on
+ * their inner edges. The translucent glass fill is never muddied.
+ */
+function buildEmbossFilter(): SVGFilterElement {
+  const f = document.createElementNS(SVG_NS, "filter");
+  f.setAttribute("id", "hdr-emboss");
+  f.setAttribute("x", "-6%");
+  f.setAttribute("y", "-40%");
+  f.setAttribute("width", "112%");
+  f.setAttribute("height", "180%");
+  f.setAttribute("color-interpolation-filters", "sRGB");
+  f.innerHTML = `
+    <feOffset in="SourceAlpha" dx="1" dy="1.4" result="so"/>
+    <feGaussianBlur in="so" stdDeviation="1.1" result="sb"/>
+    <feComposite in="sb" in2="SourceAlpha" operator="out" result="sOut"/>
+    <feFlood flood-color="#000" flood-opacity="0.45"/>
+    <feComposite in2="sOut" operator="in" result="dropShadow"/>
+
+    <feOffset in="SourceAlpha" dx="-1" dy="-1.2" result="up"/>
+    <feComposite in="SourceAlpha" in2="up" operator="out" result="edgeLo"/>
+    <feGaussianBlur in="edgeLo" stdDeviation="0.35" result="edgeLoB"/>
+    <feFlood flood-color="#000" flood-opacity="0.38"/>
+    <feComposite in2="edgeLoB" operator="in" result="innerDark"/>
+
+    <feOffset in="SourceAlpha" dx="1" dy="1.2" result="dn"/>
+    <feComposite in="SourceAlpha" in2="dn" operator="out" result="edgeHi"/>
+    <feGaussianBlur in="edgeHi" stdDeviation="0.3" result="edgeHiB"/>
+    <feFlood flood-color="#fff" flood-opacity="0.85"/>
+    <feComposite in2="edgeHiB" operator="in" result="innerLight"/>
+
+    <feGaussianBlur in="SourceAlpha" stdDeviation="0.9" result="bump"/>
+    <feSpecularLighting in="bump" surfaceScale="3.2" specularConstant="0.75"
+      specularExponent="26" lighting-color="#fff" result="spec">
+      <feDistantLight azimuth="235" elevation="48"/>
+    </feSpecularLighting>
+    <feComposite in="spec" in2="SourceAlpha" operator="in" result="gloss"/>
+
+    <feMerge>
+      <feMergeNode in="dropShadow"/>
+      <feMergeNode in="SourceGraphic"/>
+      <feMergeNode in="innerDark"/>
+      <feMergeNode in="innerLight"/>
+      <feMergeNode in="gloss"/>
+    </feMerge>`;
+  return f;
+}
+
 function isChromium(): boolean {
   const ua = navigator.userAgent;
   return /Chrome\//.test(ua) && !/CriOS|FxiOS/.test(ua);
 }
 
+// backdrop-filter: url(...) is not supported in every Android WebView.
+// There the .lg-glass declaration would be dropped/invalid and could
+// take the element's normal backdrop blur/saturation down with it, so
+// only apply the liquid backdrop where url() actually works; elsewhere
+// header/navbar fall back to their setting-driven blur/saturate (at
+// 0% / 0px that is fully transparent, showing what is beneath).
+function supportsBackdropUrl(): boolean {
+  return (
+    typeof CSS !== "undefined" &&
+    (CSS.supports("backdrop-filter", "url(#lg)") ||
+      CSS.supports("-webkit-backdrop-filter", "url(#lg)"))
+  );
+}
+
 interface Entry {
   id: string;
   filter: SVGFilterElement;
+  disp: SVGElement;
+  baseScale: number;
   w: number;
   h: number;
   blur: string;
@@ -125,6 +186,7 @@ export function initLiquidGlass(): void {
   const defs = document.createElementNS(SVG_NS, "defs");
   svg.appendChild(defs);
   document.body.appendChild(svg);
+  defs.appendChild(buildEmbossFilter());
   document.documentElement.classList.add("lg-ok");
 
   const entries = new Map<Element, Entry>();
@@ -161,7 +223,7 @@ export function initLiquidGlass(): void {
       disp.setAttribute("yChannelSelector", "G");
       filter.append(img, disp);
       defs.appendChild(filter);
-      e = { id, filter, w: 0, h: 0, blur: "" };
+      e = { id, filter, disp, baseScale: 0, w: 0, h: 0, blur: "" };
       entries.set(el, e);
     }
     if (e.w !== w || e.h !== h) {
@@ -179,7 +241,6 @@ export function initLiquidGlass(): void {
       ctx.putImageData(data, 0, 0);
       const url = canvas.toDataURL("image/png");
       const img = e.filter.querySelector("feImage") as SVGElement;
-      const disp = e.filter.querySelector("feDisplacementMap") as SVGElement;
       e.filter.setAttribute("x", "0");
       e.filter.setAttribute("y", "0");
       e.filter.setAttribute("width", String(w));
@@ -187,12 +248,17 @@ export function initLiquidGlass(): void {
       img.setAttribute("width", String(w));
       img.setAttribute("height", String(h));
       img.setAttribute("href", url);
-      disp.setAttribute("scale", String(scaleFor(spec)));
+      e.baseScale = scaleFor(spec);
       e.w = w;
       e.h = h;
       el.style.setProperty("--lg-filter", `url(#${e.id})`);
-      el.classList.add("lg-glass");
+      if (supportsBackdropUrl()) el.classList.add("lg-glass");
     }
+    // Displacement stays at full strength for every glass element,
+    // header included: at 0% opacity / 0px blur the header band keeps
+    // its liquid-glass shape and refraction like the navbar, only its
+    // saturation tint follows the setting (see --header-sat).
+    e.disp.setAttribute("scale", String(e.baseScale));
     const blur = blurOf(el);
     if (blur !== e.blur) {
       e.blur = blur;
@@ -201,8 +267,27 @@ export function initLiquidGlass(): void {
     }
   };
 
+  // While a panel slides, the header resizes every frame. Rebuilding the
+  // displacement map (canvas + PNG encode) per frame makes the slide stutter,
+  // so resizes are coalesced and applied once the size has settled.
+  const pendingResize = new Map<HTMLElement, number>();
   const resizeObs = new ResizeObserver((list) => {
-    for (const it of list) sync(it.target as HTMLElement);
+    for (const it of list) {
+      const el = it.target as HTMLElement;
+      if (!entries.has(el)) {
+        sync(el);
+        continue;
+      }
+      const prev = pendingResize.get(el);
+      if (prev !== undefined) window.clearTimeout(prev);
+      pendingResize.set(
+        el,
+        window.setTimeout(() => {
+          pendingResize.delete(el);
+          if (el.isConnected) sync(el);
+        }, 140),
+      );
+    }
   });
   const styleObs = new MutationObserver((list) => {
     for (const m of list) sync(m.target as HTMLElement);

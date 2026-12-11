@@ -102,7 +102,6 @@ vec3 renderLayer(int layer, int layers, vec2 uv, inout float opacity, vec3 colou
   vec2 _uv = uv;
 
 
-
   float scale = mod((u_time + zoomSpeed / float(layers) * float(layer)) / zoomSpeed, -1.);
   uv *= 20.;
   uv *= scale*scale;

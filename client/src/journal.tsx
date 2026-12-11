@@ -191,13 +191,6 @@ export function useMoney() {
   const sym = snap ? (snap.sym.endsWith(" ") ? snap.sym : snap.sym + " ") : "Rp ";
   return {
     sym,
-    money: (n: number | null | undefined): string => {
-      if (hide) return "******";
-      if (n === null || n === undefined || Number.isNaN(n)) return "—";
-      const sign = n < 0 ? "-" : "";
-      return sign + sym + formatValue(Math.abs(n));
-    },
-
     money0: (n: number | null | undefined): string => {
       if (hide) return sym.trim() + " ******";
       if (n === null || n === undefined || Number.isNaN(n)) return "—";

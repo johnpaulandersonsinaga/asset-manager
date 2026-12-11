@@ -22,7 +22,6 @@
   --text-5xl--line-height: 52px;
 }
 
-
 :root {
   color-scheme: light dark;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -67,7 +66,6 @@
     inset 0 -1px 0 rgba(255, 255, 255, 0.2);
   --blur: blur(22px) saturate(180%);
 
-
   --gl-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.4));
   --gl-tint: rgba(255, 255, 255, 0);
   --gl-bd: rgba(255, 255, 255, 0.85);
@@ -77,8 +75,15 @@
   --gl-fade: rgba(228, 235, 240, 0.62);
   --gl-onpri: #fff;
 
-
   --nav-h: 62px;
+  /* One shared distance from the shell's bottom edge (the top of the blue
+     header panel, after the safe-area inset) to the first element inside
+     the panel on every page: Total Equity (Home), the search pill
+     (Transactions / Active Positions), Benchmark (Settings). Each page's top offset below
+     is written as calc() against this value, subtracting that page's own
+     panel padding / borders / label line-box inset, so the visible top of
+     the first element lands at this distance everywhere. */
+  --head-first-gap: 14px;
   --nv-gap: 10px;
   --nv-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.36));
   --nv-tint: rgba(255, 255, 255, 0);
@@ -95,10 +100,10 @@
   --nv-hl: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.64));
   --nv-hl-sh: 0 4px 12px rgba(40, 70, 130, 0.18), inset 0 1px 0 #fff;
 
-
   --dim: var(--muted);
   --bg: #e8edf0;
   --accent: var(--primary);
+  --on-accent: #ffffff;
   --surface-solid: rgba(255, 255, 255, 0.82);
   --radius: 18px;
   --space-surface: var(--surface-solid);
@@ -152,6 +157,7 @@
     --nv-hl: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.12));
     --nv-hl-sh: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     --bg: #050b14;
+    --on-accent: #03241b;
     --surface-solid: rgba(16, 28, 38, 0.9);
 
     --bg-grad-img: linear-gradient(
@@ -171,7 +177,6 @@
     --nav-h: 56px;
   }
 }
-
 
 html, body {
   background: transparent;
@@ -231,7 +236,6 @@ html.widget-snapshot body::before {
 html.widget-snapshot, html.widget-snapshot body {
   background: transparent;
 }
-
 
 html.bg-ashfall body::before {
   background: #060607;
@@ -299,7 +303,6 @@ html[data-hatch-view="widget"] .snowfall-field, html.widget-snapshot .snowfall-f
   display: none !important;
 }
 
-
 .hatch-space-root[data-hatch-space-root] {
   background: transparent !important;
 }
@@ -312,24 +315,50 @@ button {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/* Input boxes are underline-only: no fill, no surrounding border,
+   just a bottom rule that thickens in the accent color on focus.
+   Spacing rhythm for a label/entry/line group: label-to-entry and
+   entry-to-line are tight (2px label margin + 4px/6px entry padding),
+   while line-to-next-label is about twice that (16px group gap), so
+   each field reads as one unit. */
 input, select {
   font: inherit;
   color: var(--text);
   width: 100%;
-  border-radius: 10px;
-  padding: 9px 11px;
-  background: var(--glass-in);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-bd);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  border: 0;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--text) 38%, transparent);
+  border-radius: 0;
+  padding: 4px 2px 6px;
+  background: transparent;
+  box-shadow: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+select {
+  padding-right: 20px;
+}
+input::placeholder {
+  color: var(--soft);
+  opacity: 0.9;
+}
+input:focus, select:focus {
+  outline: none;
+  border-bottom-color: var(--primary);
+  box-shadow: inset 0 -1.5px 0 var(--primary);
 }
 input[type="checkbox"], input[type="radio"] {
   width: auto;
   padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   accent-color: var(--primary);
 }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+input[type="range"], input[type="file"] {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+button:focus-visible, a:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
@@ -346,7 +375,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .hidden {
   display: none !important;
 }
-
 
 #app {
   max-width: 480px;
@@ -372,6 +400,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .grp {
   overflow: hidden;
+}
+
+.grp:empty {
+  display: none;
 }
 
 .tbl-surface {
@@ -464,12 +496,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .notice {
   font-size: 0.76rem;
-  color: var(--muted);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   padding: 2px 6px 0;
   text-align: center;
 }
 .notice.warn {
-  color: var(--warn-text);
+  color: #fff;
 }
 .sk {
   background: linear-gradient(90deg, var(--surface-2), var(--border), var(--surface-2));
@@ -487,7 +520,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     transform: rotate(360deg);
   }
 }
-
 
 .badge {
   display: inline-block;
@@ -607,17 +639,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: var(--hero-muted);
   background: none;
   border: 0;
+  /* Nudged down so the top of the refresh dots lines up with the top of
+     the "Total Equity" label and the eye icon beside it. A transform,
+     not a margin, so the label row height (and the shared
+     --head-first-gap above the label) stays put. */
+  transform: translateY(3px);
 }
 .hero-refresh:active {
-  transform: scale(0.94);
+  transform: translateY(3px) scale(0.94);
 }
-
 
 .hero {
   position: relative;
   overflow: hidden;
   color: var(--hero-text);
-  padding: 8px 20px 22px;
+  
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 12px;
   border-radius: 0 0 30px 30px;
   background: var(--hero-bg);
   -webkit-backdrop-filter: var(--blur);
@@ -634,6 +671,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   height: 240px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(79, 214, 161, 0.3), transparent 68%);
+  opacity: var(--header-fx, 1);
   pointer-events: none;
 }
 
@@ -755,7 +793,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   margin-top: 12px;
   padding-top: 12px;
 }
-
 
 .chart-wrap {
   margin-top: 10px;
@@ -893,7 +930,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   background: var(--neg-soft);
   color: var(--neg);
 }
-
 
 .ov {
   display: grid;
@@ -1038,7 +1074,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   background: #3d8fb8;
 }
 .c-other {
-  background: #e0a93b;
+  background: #7c3aed;
 }
 
 .tools {
@@ -1202,7 +1238,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font-size: 0.82rem;
 }
 
-
 .hgroup {
   font-size: 0.8rem;
   font-weight: 700;
@@ -1285,7 +1320,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   gap: 6px;
   margin-top: 12px;
 }
-
 
 .cp-preview {
   display: flex;
@@ -1373,7 +1407,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .cp-fields label {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--muted);
@@ -1381,10 +1415,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .cp-fields input {
   width: 100%;
   min-width: 0;
-  padding: 8px 9px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface);
+  padding: 4px 2px 6px;
+  border: 0;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--text) 38%, transparent);
+  border-radius: 0;
+  background: transparent;
   color: var(--text);
   font-size: 0.88rem;
   font-variant-numeric: tabular-nums;
@@ -1474,8 +1509,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     var(--nv-bg),
     var(--nv-tint)
   );
-  -webkit-backdrop-filter: blur(var(--shell-blur, 26px)) saturate(180%);
-  backdrop-filter: blur(var(--shell-blur, 26px)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--shell-blur, 26px)) saturate(var(--shell-sat, 180%));
+  backdrop-filter: blur(var(--shell-blur, 26px)) saturate(var(--shell-sat, 180%));
 }
 .shell-preview-dot {
   width: 17px;
@@ -1491,7 +1526,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: #fff;
   text-shadow: 0 1px 3px rgba(20, 40, 55, 0.45);
 }
-
 
 .table-preview {
   display: flex;
@@ -1537,7 +1571,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: #fff;
   text-shadow: 0 1px 3px rgba(20, 40, 55, 0.45);
 }
-
 
 .bg-grid {
   display: grid;
@@ -1741,11 +1774,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   line-height: 1.35;
 }
 
-
 .set-title {
   font-size: 0.84rem;
   font-weight: 700;
-  color: #000;
+  
+  color: #fff;
   padding: 0 8px 6px;
 }
 .row {
@@ -1774,10 +1807,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .note {
   font-size: 0.76rem;
-  color: #000;
+  
+  color: #fff;
   padding: 4px 8px;
 }
-
 
 .nav {
   position: fixed;
@@ -1811,8 +1844,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   );
   border: 1px solid var(--nv-bd);
   box-shadow: var(--nv-sh);
-  -webkit-backdrop-filter: blur(var(--shell-blur, 26px)) saturate(180%);
-  backdrop-filter: blur(var(--shell-blur, 26px)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--shell-blur, 26px)) saturate(var(--shell-sat, 180%));
+  backdrop-filter: blur(var(--shell-blur, 26px)) saturate(var(--shell-sat, 180%));
 }
 .nav-add::after {
   content: "";
@@ -1896,8 +1929,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   border: 1px solid var(--nv-bd);
   background: var(--shell-bg, var(--nv-bg), var(--nv-tint));
   box-shadow: var(--nv-sh);
-  -webkit-backdrop-filter: blur(var(--shell-blur, 26px)) saturate(180%);
-  backdrop-filter: blur(var(--shell-blur, 26px)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--shell-blur, 26px)) saturate(var(--shell-sat, 180%));
+  backdrop-filter: blur(var(--shell-blur, 26px)) saturate(var(--shell-sat, 180%));
   color: var(--primary);
   pointer-events: auto;
 }
@@ -1910,7 +1943,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     transition: none !important;
   }
 }
-
 
 .ax-wrap {
   position: fixed;
@@ -1986,28 +2018,33 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   padding: 8px 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 .ax-body > * {
   flex-shrink: 0;
 }
 .ax-body input, .ax-body select {
-  height: 44px;
-  border-radius: 12px;
+  height: 34px;
+  border-radius: 0;
   font-size: 0.95rem;
-  padding: 0 12px;
+  padding: 4px 2px 6px;
+}
+.ax-body select {
+  padding-right: 20px;
 }
 .ax-lbl {
   display: block;
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--muted);
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
+
+
 .ax-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 16px 10px;
 }
 .ax-btns {
   display: flex;
@@ -2061,7 +2098,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   background: var(--pos-soft);
 }
 
-
 @media print {
   .nav, .tools {
     display: none !important;
@@ -2074,7 +2110,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .ax-body > .ax-btn {
   min-height: 46px;
 }
-
 
 .hint {
   font-size: 0.76rem;
@@ -2106,6 +2141,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .seg.full button {
   height: 38px;
   font-size: 0.85rem;
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
 }
 .dtools {
   display: grid;
@@ -2165,7 +2205,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   padding: 14px 12px;
 }
 
-
 .widget-root {
   height: 100%;
   width: 100%;
@@ -2201,7 +2240,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   max-height: 100%;
 }
 
-
 .widget-root.is-medium .widget-panel {
   padding: 0.75rem 1rem 0.875rem;
   border-radius: 1.25rem;
@@ -2228,12 +2266,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   min-height: 0;
 }
 
-
 .widget-root.is-large .widget-panel {
   padding: 1.125rem 1.25rem 1.25rem;
   border-radius: 1.5rem;
 }
-
 
 .widget-root.is-small .widget-panel {
   padding: 0.5rem 0.625rem 0.5625rem;
@@ -2307,7 +2343,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   padding: 1rem 1.25rem;
 }
 
-
 .widget-hero {
   justify-content: flex-start;
   gap: 0.5rem;
@@ -2358,7 +2393,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   gap: 0.375rem 0.75rem;
 }
 .widget-hero .wh-grid .k {
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   color: var(--muted);
 }
 .widget-hero .wh-grid .v {
@@ -2376,19 +2411,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .widget-root.is-small .widget-hero .wh-value {
   font-size: 1.3rem;
+  white-space: nowrap;
 }
 .widget-root.is-small .widget-hero .wh-grid .v {
   font-size: 0.85rem;
+  white-space: nowrap;
 }
 .widget-root.is-small .widget-hero .wh-glass {
-  padding: 0.5rem 0.625rem 0.625rem;
+  padding: 0.5rem 0.5rem 0.625rem;
 }
 .widget-root.is-small .widget-hero .wh-label {
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   white-space: nowrap;
 }
 .widget-root.is-small .widget-hero .wh-xirr {
-  font-size: 0.62rem;
+  font-size: 0.7rem;
 }
 .widget-root.is-medium .widget-hero {
   gap: 0.25rem;
@@ -2398,7 +2435,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .widget-root.is-medium .widget-hero .wh-label,
 .widget-root.is-medium .widget-hero .wh-xirr {
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   line-height: 1.25;
 }
 .widget-root.is-medium .widget-hero .wh-value {
@@ -2408,7 +2445,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   gap: 0.125rem 0.625rem;
 }
 .widget-root.is-medium .widget-hero .wh-grid .k {
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   line-height: 1.25;
 }
 .widget-root.is-medium .widget-hero .wh-grid .v {
@@ -2426,11 +2463,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font-size: 1rem;
 }
 
-
 .widget-root, .widget-root * {
   min-width: 0;
 }
-
 
 html.widget-snapshot {
   font-size: 75%;
@@ -2452,7 +2487,6 @@ html.widget-snapshot .widget-panel {
   height: auto;
   min-height: 10.5rem;
 }
-
 
 .sb {
   padding: 0 12px;
@@ -2598,7 +2632,6 @@ html.widget-snapshot .widget-panel {
   color: var(--neg);
 }
 
-
 .pf {
   --pf-bg: #e9eff3;
   --pf-veil: rgba(233, 239, 243, 0.46);
@@ -2634,12 +2667,125 @@ html.widget-snapshot .widget-panel {
   backdrop-filter: var(--blur);
   color: #fff;
 }
+
+.pf-head-panel {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
+  overflow: hidden;
+}
+.pf-head-strip {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pf-head-strip:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.pf-head-panel .hdx-in > * {
+  margin-bottom: 14px;
+}
+/* First-element top distance = --head-first-gap on every page (see :root).
+   The panel itself contributes 10px of top padding after the safe-area
+   inset; each rule below adds only the remainder for its page. */
+/* Transactions / Active Positions: search pill top = 10 + this padding. */
+.pf-head-panel .pf-tools {
+  padding: calc(var(--head-first-gap) - 10px) 2px 0;
+  background: transparent;
+}
+
+.pf-head-panel .set-tab-wrap {
+  margin-top: 2px;
+}
+
+
+.pf-head-panel .set-grp {
+  border-top-left-radius: 16px;
+}
+
+.pf-head-panel .card,
+.pf-head-panel .grp {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+/* Underline inputs on the dark header panel: white text and rule,
+   since there is no light fill behind them anymore. */
+.pf-head-panel input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.pf-head-panel select {
+  color: #fff;
+  border-bottom-color: rgba(255, 255, 255, 0.55);
+}
+.pf-head-panel input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+.pf-head-panel select:focus {
+  border-bottom-color: #fff;
+  box-shadow: inset 0 -1.5px 0 #fff;
+}
+.pf-head-panel input::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+/* The search pill keeps its own dark-on-light styling. The :not() chain
+   mirrors the underline-input rule above so this wins on specificity —
+   a plain `.pf-head-panel .sbox input` loses to it, which left the pill's
+   text white on the white pill (the filter applied, but the box looked
+   empty). */
+.pf-head-panel .sbox > input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+  color: var(--text);
+  border-bottom: 0;
+  box-shadow: none;
+}
+.pf-head-panel .sbox > input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus {
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+.pf-head-panel .sbox input::placeholder {
+  color: var(--soft);
+}
+.pf-head-panel .sub {
+  color: rgba(255, 255, 255, 0.72);
+}
+.pf-head-panel .row + .row {
+  border-top-color: rgba(255, 255, 255, 0.16);
+}
+.pf-head-panel .chev {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Settings: Benchmark text = this padding + 1 (group border) + 6 (row top
+   padding) + ~4 (line-box inset) = --head-first-gap. */
+.pf-head-panel.is-open:has(.set-tab-wrap) {
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--head-first-gap) - 11px);
+  padding-bottom: 6px;
+}
+.pf-head-panel:has(.set-tab-wrap) .hdx-in > * {
+  margin-bottom: 6px;
+}
+.pf-head-panel .set-tab-wrap {
+  margin-top: 0;
+}
+.pf-head-panel .set-grp .row {
+  min-height: 44px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.pf-head-panel .set-grp .sub {
+  margin-top: 1px;
+}
 .pf-head-title {
   flex: 1;
   text-align: center;
   font-size: 1.05rem;
   font-weight: 800;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: #fff;
 }
 .pf-tools {
@@ -2679,28 +2825,16 @@ html.widget-snapshot .widget-panel {
   height: 20px;
 }
 
-
 .pf > .stack {
-  padding-top: 2px;
+  padding-top: 14px;
 }
 
 .pf-countbar {
-  position: fixed;
-  left: max(12px, calc(50% - 228px));
-  right: max(12px, calc(50% - 228px));
-  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 22px);
-  z-index: 25;
-  padding: 7px 14px;
+  position: relative;
   text-align: center;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--text);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
-  border: 1px solid var(--glass-bd);
-  box-shadow: var(--glass-sh);
-  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.85);
   pointer-events: none;
 }
 
@@ -2731,7 +2865,6 @@ html.widget-snapshot .widget-panel {
 .pf-tools {
   background: transparent;
 }
-
 
 .pd-back-bottom {
   display: flex;
@@ -3003,12 +3136,33 @@ html.widget-snapshot .widget-panel {
   padding: 4px 0;
 }
 
-
 html.lg-ok .lg-glass {
   -webkit-backdrop-filter: var(--lg-filter) blur(var(--lg-blur, var(--shell-blur, 12px))) saturate(180%) !important;
   backdrop-filter: var(--lg-filter) blur(var(--lg-blur, var(--shell-blur, 12px))) saturate(180%) !important;
 }
 
+/* Header glass follows the Header setting, not the Navbar's: blur and
+   saturation come from --header-blur/--header-sat (100% saturation at
+   0% opacity / 0px blur, so no foreign tint), while the liquid
+   displacement, border, shadow and sheen stay constant like the
+   navbar's, so the glass band keeps its shape at 0/0. */
+html.lg-ok .pf-head.lg-glass,
+html.lg-ok .hero.lg-glass {
+  -webkit-backdrop-filter: var(--lg-filter) blur(var(--header-blur, var(--lg-blur, 0px))) saturate(var(--header-sat, 180%)) !important;
+  backdrop-filter: var(--lg-filter) blur(var(--header-blur, var(--lg-blur, 0px))) saturate(var(--header-sat, 180%)) !important;
+}
+
+/* Navbar glass follows the Navbar setting, same principle as the header:
+   saturation comes from --shell-sat (100% at 0% opacity / 0px blur, so a
+   transparent navbar over a white panel stays white instead of picking
+   up a yellowish tint from the dynamic background), blur from
+   --shell-blur. The displacement filter is unchanged, so panel text
+   behind the navbar still distorts. */
+html.lg-ok .nav-shell.lg-glass,
+html.lg-ok .nav-add.lg-glass {
+  -webkit-backdrop-filter: var(--lg-filter) blur(var(--shell-blur, 0px)) saturate(var(--shell-sat, 180%)) !important;
+  backdrop-filter: var(--lg-filter) blur(var(--shell-blur, 0px)) saturate(var(--shell-sat, 180%)) !important;
+}
 
 .nav-shell,
 .nav-add {
@@ -3020,9 +3174,7 @@ html.lg-ok .lg-glass {
     inset -2px -3px 8px -4px rgba(255, 255, 255, 0.3);
 }
 
-
-.msg,
-.pf-countbar {
+.msg {
   border-color: transparent;
   box-shadow:
     0 10px 26px rgba(10, 20, 40, 0.24),
@@ -3042,16 +3194,9 @@ html.lg-ok .lg-glass {
 .msg.error {
   background: rgba(244, 63, 94, 0.18);
 }
-.pf-countbar {
-  background: var(--shell-bg, var(--glass));
-  -webkit-backdrop-filter: blur(var(--shell-blur, 14px)) saturate(170%);
-  backdrop-filter: blur(var(--shell-blur, 14px)) saturate(170%);
-}
 .nav-shell::before,
 .nav-add::before,
-.msg::before,
-.pf-countbar::before,
-.pf-head::after {
+.msg::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -3073,28 +3218,15 @@ html.lg-ok .lg-glass {
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-
-
 .pf-head {
   position: relative;
   border-radius: 0 0 26px 26px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
   box-shadow:
-    0 12px 30px rgba(10, 40, 60, 0.28),
-    inset 2px -3px 8px -4px rgba(255, 255, 255, 0.35),
-    inset -2px -3px 8px -4px rgba(255, 255, 255, 0.3);
-}
-.pf-head::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.26) 0%,
-    rgba(255, 255, 255, 0.07) 45%,
-    rgba(255, 255, 255, 0) 100%
-  );
+    0 12px 40px rgba(10, 40, 60, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -2px 4px -1px rgba(255, 255, 255, 0.45),
+    inset 0 0 22px rgba(255, 255, 255, 0.06);
 }
 .pf-head-title {
   position: relative;
@@ -3106,4 +3238,352 @@ html.lg-ok .lg-glass {
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
     inset 0 -2px 4px -1px rgba(255, 255, 255, 0.45),
     inset 0 0 22px rgba(255, 255, 255, 0.06);
+}
+
+
+.set-tab-wrap {
+  position: relative;
+  overflow: visible;
+  margin-top: -4px;
+}
+.set-label-tab {
+  position: relative;
+  display: flex;
+  
+  width: 9.5rem;
+  box-sizing: border-box;
+  white-space: nowrap;
+  height: 28px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 16px;
+  
+  border-radius: 13px 13px 0 0;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  text-shadow: 0 1px 2px rgba(20, 40, 55, 0.45);
+}
+
+.set-label-tab::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  backdrop-filter: inherit;
+  -webkit-backdrop-filter: inherit;
+  -webkit-mask-image: radial-gradient(circle at 100% 0, transparent 11.5px, #000 12px);
+  mask-image: radial-gradient(circle at 100% 0, transparent 11.5px, #000 12px);
+  pointer-events: none;
+}
+.set-grp { position: relative; z-index: 1; border-top-left-radius: 0; }
+
+/* Liquid glass for the Profiles label tab only
+   (.lg-label-tab; the other label tabs stay flat). Same treatment as the
+   navbar/header: liquidGlass.ts gives the tab a displacement map and the
+   .lg-glass class, blur/saturation follow the Header setting like
+   .pf-head, and the edge sheen/inset highlights below mirror the navbar
+   ring and header band. Color, size and shape are unchanged. */
+html.lg-ok .lg-label-tab.lg-glass {
+  -webkit-backdrop-filter: var(--lg-filter) blur(var(--header-blur, var(--lg-blur, 0px))) saturate(var(--header-sat, 180%)) !important;
+  backdrop-filter: var(--lg-filter) blur(var(--header-blur, var(--lg-blur, 0px))) saturate(var(--header-sat, 180%)) !important;
+}
+.lg-label-tab {
+  box-shadow:
+    0 -6px 18px rgba(10, 20, 40, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 4px -1px rgba(255, 255, 255, 0.4),
+    inset 0 0 14px rgba(255, 255, 255, 0.06);
+}
+.lg-label-tab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom right,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(255, 255, 255, 0.4) 10%,
+    rgba(255, 255, 255, 0.1) 28%,
+    rgba(255, 255, 255, 0.03) 50%,
+    rgba(255, 255, 255, 0.1) 72%,
+    rgba(255, 255, 255, 0.4) 90%,
+    rgba(255, 255, 255, 0.7) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* The concave fillet beside the tab inherits the tab's backdrop-filter;
+   once that carries the tab-sized displacement map it would smear the
+   fillet, so the fillet keeps only the header blur/saturation. */
+.lg-label-tab.lg-glass::after {
+  -webkit-backdrop-filter: blur(var(--header-blur, 0px)) saturate(var(--header-sat, 180%));
+  backdrop-filter: blur(var(--header-blur, 0px)) saturate(var(--header-sat, 180%));
+}
+/* Float cap sits in the grid's left column, directly under Alpha; the
+   grid's 16px row gap is its distance from the Alpha rule, matching the
+   line-to-next-label rhythm of the fields above. The Run analysis /
+   Refresh snapshot row below the grid is the panel's last row. */
+
+.pf-head-toggle {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pf-head-toggle:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: -2px;
+}
+.hdx {
+  --hdx-ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --hdx-ease-in: cubic-bezier(0.4, 0, 0.2, 1);
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  transform-origin: top center;
+  backface-visibility: hidden;
+  contain: layout paint;
+  will-change: grid-template-rows, opacity, transform;
+  /* closing: content fades first, height follows, no hard cut at the end */
+  transition:
+    grid-template-rows 0.46s var(--hdx-ease-in),
+    opacity 0.24s ease-out,
+    transform 0.46s var(--hdx-ease-in);
+}
+.hdx.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  /* opening: height eases out smoothly, content fades in slightly later */
+  transition:
+    grid-template-rows 0.58s var(--hdx-ease),
+    opacity 0.42s ease-out 0.1s,
+    transform 0.58s var(--hdx-ease);
+}
+.hdx-in {
+  overflow: hidden;
+  min-height: 0;
+}
+.hero-toggle {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Home: Total Equity text = 10 (hero top padding after the safe-area
+   inset) + this margin + ~11 (the label row centres the text beside the
+   taller eye/refresh controls) = --head-first-gap. */
+.hero-main {
+  margin-top: calc(7px - var(--head-first-gap));
+  padding: 0 4px 16px;
+}
+
+.hero-closed {
+  border-radius: 0 0 26px 26px;
+}
+.hero-closed .hero-strip {
+  margin-top: 0;
+}
+
+.hero-strip {
+  position: relative;
+  margin-top: 0;
+  text-align: center;
+}
+.hero-strip:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.hero-strip-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.pf-head-strip,
+.hero-strip {
+  display: flex;
+  justify-content: center;
+}
+.pf-head-title,
+.hero-strip-title {
+  flex: none;
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+  /* Same color + opacity as the header setting. Glass fill: translucent
+     gradient, lighter on top. The bevel comes from #hdr-emboss (below). */
+  color: var(--header-label-color, rgba(233, 233, 233, 0.4));
+  background-image: linear-gradient(
+    180deg,
+    var(--header-label-hi, rgba(255, 255, 255, 0.5)) 0%,
+    var(--header-label-color, rgba(233, 233, 233, 0.4)) 52%,
+    var(--header-label-lo, rgba(233, 233, 233, 0.34)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0;
+  /* Fallback (no SVG filter): thin crisp edges only, no blur halo.
+     Kept constant so the title stays readable at 0% / 0px. */
+  text-shadow:
+    0 -1px 0 rgba(255, 255, 255, 0.5),
+    0 1px 0 rgba(0, 0, 0, 0.3);
+  filter: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+html.lg-ok .pf-head-title,
+html.lg-ok .hero-strip-title {
+  text-shadow: none;
+  filter: url(#hdr-emboss);
+}
+
+.pf-head-strip:active .pf-head-title,
+.hero-strip:active .hero-strip-title {
+  transform: translateY(0.5px) scale(0.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hdx,
+  .hdx.open,
+  .pf-head-title,
+  .hero-strip-title {
+    transition: none;
+  }
+}
+
+/* Smooth the header's own shape/padding changes while a panel slides. */
+.pf-head-panel {
+  transition:
+    padding 0.5s cubic-bezier(0.22, 0.8, 0.2, 1),
+    border-radius 0.5s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.hero {
+  transition: border-radius 0.5s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-head-panel,
+  .hero {
+    transition: none;
+  }
+}
+
+/* Glossy glass capsule action buttons: fully rounded pill with a
+   realistic 3D glass finish — a bright elongated specular highlight
+   across the top, layered vertical shading (light above, saturated
+   middle, darker toward the bottom edge), a soft bounce light at the
+   bottom centre, inner bevel shadows around the inside edge, a rim
+   darker than the base color, and a drop shadow that lifts the button
+   off its panel. Each button keeps its existing base color via
+   --btn-base; only the shape and glass effect change. Navbar, header,
+   the circular add button, inputs/selects, tabs and segmented
+   controls are deliberately not part of this rule. */
+.state button,
+.ax-btn,
+.dtools button,
+.bg-chip-btn,
+.pd-back-bottom {
+  --btn-base: var(--glass-in);
+  border: 1.5px solid color-mix(in srgb, var(--btn-base), black 38%);
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse 76% 34% at 50% 17%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 42%, rgba(255, 255, 255, 0.34) 68%, rgba(255, 255, 255, 0) 88%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.13) 34%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(ellipse 68% 54% at 50% 114%, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.15) 46%, rgba(255, 255, 255, 0) 74%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0.06) 56%, rgba(0, 0, 0, 0.27) 88%, rgba(0, 0, 0, 0.44) 100%),
+    var(--btn-base);
+  box-shadow:
+    0 6px 14px rgba(10, 20, 40, 0.28),
+    0 2px 4px rgba(10, 20, 40, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+    inset 0 7px 9px -6px rgba(255, 255, 255, 0.55),
+    inset 0 -9px 12px -7px rgba(0, 0, 0, 0.52),
+    inset 7px 0 10px -8px rgba(0, 0, 0, 0.36),
+    inset -7px 0 10px -8px rgba(0, 0, 0, 0.36);
+}
+.state button,
+.ax-btn.pri {
+  --btn-base: var(--primary);
+}
+.ax-btn.danger {
+  --btn-base: var(--neg);
+}
+
+
+.pd-back-bottom {
+  --btn-base: var(--surface);
+}
+/* White labels stay crisp over the gloss. */
+.state button,
+.ax-btn.pri,
+.ax-btn.danger {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.state button:active,
+.ax-btn:active,
+.dtools button:active,
+.bg-chip-btn:active,
+.pd-back-bottom:active {
+  box-shadow:
+    0 2px 6px rgba(10, 20, 40, 0.24),
+    0 1px 2px rgba(10, 20, 40, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.26),
+    inset 0 7px 9px -6px rgba(255, 255, 255, 0.45),
+    inset 0 -9px 12px -7px rgba(0, 0, 0, 0.6),
+    inset 7px 0 10px -8px rgba(0, 0, 0, 0.42),
+    inset -7px 0 10px -8px rgba(0, 0, 0, 0.42);
+}
+@media (prefers-color-scheme: dark) {
+  .state button,
+  .ax-btn,
+  .dtools button,
+  .bg-chip-btn,
+  .pd-back-bottom {
+    background:
+      radial-gradient(ellipse 76% 34% at 50% 17%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.55) 42%, rgba(255, 255, 255, 0.22) 68%, rgba(255, 255, 255, 0) 88%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.08) 34%, rgba(255, 255, 255, 0) 52%),
+      radial-gradient(ellipse 68% 54% at 50% 114%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.1) 46%, rgba(255, 255, 255, 0) 74%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0.1) 56%, rgba(0, 0, 0, 0.36) 88%, rgba(0, 0, 0, 0.54) 100%),
+      var(--btn-base);
+    box-shadow:
+      0 6px 14px rgba(0, 0, 0, 0.55),
+      0 2px 4px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.5),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+      inset 0 7px 9px -6px rgba(255, 255, 255, 0.35),
+      inset 0 -9px 12px -7px rgba(0, 0, 0, 0.62),
+      inset 7px 0 10px -8px rgba(0, 0, 0, 0.45),
+      inset -7px 0 10px -8px rgba(0, 0, 0, 0.45);
+  }
+  .ax-btn.pri {
+    text-shadow: none;
+  }
 }

@@ -12,8 +12,8 @@ export interface ShellSettings {
 }
 
 export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
-  color: "#f3f1f1",
-  opacity: 0,
+  color: "#ffffff",
+  opacity: 77,
   blur: 0,
 };
 
@@ -47,8 +47,17 @@ function hexToRgba(hex: string, alpha: number): string {
 export function shellVars(settings: ShellSettings): CSSProperties {
   const { color, opacity, blur } = settings;
   const alpha = Math.min(1, Math.max(0, opacity / 100));
+  // Glass saturation follows the Navbar setting, same principle as the
+  // header: at 0% opacity / 0px blur the navbar is fully transparent, so
+  // it must show what is directly beneath it (e.g. a white panel) with
+  // no saturation tint pulled from the dynamic background. Saturation
+  // returns to the full 180% by 25% opacity or 2px blur. The liquid
+  // displacement itself is untouched, so panel text still distorts.
+  const fx = Math.min(1, Math.max(alpha * 4, Math.max(0, blur) / 2));
   const vars: Record<string, string> = {
-    "--shell-blur": `${blur}px`,
+    "--shell-blur": `${Math.max(0, blur)}px`,
+    "--shell-fx": fx.toFixed(3),
+    "--shell-sat": `${(100 + 80 * fx).toFixed(1)}%`,
   };
   if (color) {
 

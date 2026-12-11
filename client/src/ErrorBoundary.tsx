@@ -1,9 +1,8 @@
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Component, type ReactNode } from "react";
 
 interface Props {
   children: ReactNode;
 
-  label?: string;
 
   compact?: boolean;
 }
@@ -20,9 +19,6 @@ export class ErrorBoundary extends Component<Props, State> {
     return { failed: true };
   }
 
-  override componentDidCatch(error: unknown, info: ErrorInfo): void {
-    console.error(`[asset-manager] ${this.props.label ?? "view"} crashed`, error, info.componentStack);
-  }
 
   override render(): ReactNode {
     if (!this.state.failed) return this.props.children;

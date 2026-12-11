@@ -8,11 +8,13 @@ import type { Actions } from "../../server/src/actions";
 import { useJournal, type StateData } from "./journal";
 import { formatValue } from "../../server/src/engine";
 import { DEFAULT_HEADER_SETTINGS, headerBarStyle, useHeaderSettings, type HeaderSettings } from "./headerColors";
+import { PageHead, usePanelToggle } from "./PageHead";
 import { DEFAULT_SHELL_SETTINGS, shellVars, useShellSettings, type ShellSettings } from "./shellStyle";
 import { DEFAULT_TABLE_SETTINGS, tableVars, useTableSettings, type TableSettings } from "./tableStyle";
 import {
 BACKGROUND_OPTIONS,
 BACKGROUND_SIZE_OPTIONS,
+DEFAULT_BACKGROUND_CHOICE,
 DEFAULT_BACKGROUND_SIZE,
 builtinBackgroundUrl,
 useBackgroundData,
@@ -35,6 +37,7 @@ type DisplayPrefsApi,
 } from "./prefs";
 import { ConfirmDialog, Field, IconCheck, IconChev, IconPlus, IconTrash, Modal, Notice } from "./ui";
 import ashfallPreviewUrl from "./assets/ashfall-preview.jpg";
+import snowfallPreviewUrl from "./assets/snowfall-preview.jpg";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -49,6 +52,7 @@ const titleCase = (s: string) =>
 export function SettingsView() {
   const { data, engine } = useJournal();
   const headerSettings = useHeaderSettings();
+  const [generalOpen, toggleGeneral] = usePanelToggle("settings");
   const headerColor = headerSettings.color;
   const shellSettings = useShellSettings();
   const tableSettings = useTableSettings();
@@ -168,16 +172,10 @@ export function SettingsView() {
     <div>
       {}
       <div className="pf-top">
-        <header className="pf-head" style={headerBarStyle(headerSettings)}>
-          <div className="pf-head-title">Settings</div>
-        </header>
-      </div>
-      <div className="stack" style={{ paddingTop: 10 }}>
-        {notice.text && <Notice key={notice.seq} text={notice.text} kind={notice.kind} />}
-
-        <div>
-          <div className="set-title">General</div>
-          <section className="grp" aria-label="General settings">
+        <PageHead title="Settings" panelId="settings-general" open={generalOpen} onToggle={toggleGeneral}>
+        <div className="set-tab-wrap">
+          {}
+          <section className="grp set-grp" aria-label="General settings">
             <button type="button" className="row" onClick={() => setSheet("benchmark")}>
               <span style={{ flex: 1 }}>
                 <div className="t">Benchmark</div>
@@ -216,7 +214,7 @@ export function SettingsView() {
               <span style={{ flex: 1 }}>
                 <div className="t">Currencies</div>
                 <div className="sub">
-                  Showing {prefsApi.shownCurrencies.length} currencies
+                  {prefsApi.shownCurrencies.length} of {prefsApi.baseCurrencies.length} currencies
                 </div>
               </span>
               <span className="chev"><IconChev /></span>
@@ -225,7 +223,7 @@ export function SettingsView() {
               <span style={{ flex: 1 }}>
                 <div className="t">Exchanges</div>
                 <div className="sub">
-                  Showing {prefsApi.shownExchanges.length} exchanges
+                  {prefsApi.shownExchanges.length} of {data.refTable.length} exchanges
                 </div>
               </span>
               <span className="chev"><IconChev /></span>
@@ -235,7 +233,7 @@ export function SettingsView() {
                 <div className="t">Header</div>
                 <div className="sub">
                   {headerColor
-                    ? `All pages · ${headerColor} · ${Math.round(headerSettings.opacity)}% · ${Math.round(headerSettings.blur)}px blur`
+                    ? `${headerColor} · ${Math.round(headerSettings.opacity)}% · ${Math.round(headerSettings.blur)}px blur`
                     : `Default gradient on every page · ${Math.round(headerSettings.opacity)}% · ${Math.round(headerSettings.blur)}px blur`}
                 </div>
               </span>
@@ -246,8 +244,8 @@ export function SettingsView() {
                 <div className="t">Navbar</div>
                 <div className="sub">
                   {shellSettings.color
-                    ? `Bottom navigation · ${shellSettings.color} · ${Math.round(shellSettings.opacity)}% · ${Math.round(shellSettings.blur)}px blur`
-                    : `Bottom navigation · Default glass · ${Math.round(shellSettings.opacity)}% · ${Math.round(shellSettings.blur)}px blur`}
+                    ? `${shellSettings.color} · ${Math.round(shellSettings.opacity)}% · ${Math.round(shellSettings.blur)}px blur`
+                    : `Default glass · ${Math.round(shellSettings.opacity)}% · ${Math.round(shellSettings.blur)}px blur`}
                 </div>
               </span>
               <span className="chev"><IconChev /></span>
@@ -257,8 +255,8 @@ export function SettingsView() {
                 <div className="t">Panels</div>
                 <div className="sub">
                   {tableSettings.color
-                    ? `All pages · ${tableSettings.color} · ${Math.round(tableSettings.opacity)}% · ${Math.round(tableSettings.blur)}px blur`
-                    : `All pages · Default glass · ${Math.round(tableSettings.opacity)}% · ${Math.round(tableSettings.blur)}px blur`}
+                    ? `${tableSettings.color} · ${Math.round(tableSettings.opacity)}% · ${Math.round(tableSettings.blur)}px blur`
+                    : `Default glass · ${Math.round(tableSettings.opacity)}% · ${Math.round(tableSettings.blur)}px blur`}
                 </div>
               </span>
               <span className="chev"><IconChev /></span>
@@ -277,16 +275,21 @@ export function SettingsView() {
             </button>
           </section>
         </div>
+        </PageHead>
+      </div>
+      <div className="stack">
+        {notice.text && <Notice key={notice.seq} text={notice.text} kind={notice.kind} />}
 
-        <div>
-          <div className="set-title">Profiles</div>
-          <section className="grp" aria-label="Profiles">
+        <div className="set-tab-wrap">
+          {}
+          <div className="set-label-tab lg-label-tab" style={headerBarStyle(headerSettings)}>Profiles</div>
+          <section className="grp set-grp" aria-label="Profiles">
             {data.profiles.map((p) => (
               <button key={p.name} type="button" className="row" onClick={() => setSheet({ profile: p.name })}>
                 <span style={{ flex: 1 }}>
                   <div className="t">{titleCase(p.name)}</div>
                   <div className="sub">
-                    {p.trades.toLocaleString("en-US")} trades
+                    {p.trades.toLocaleString("en-US")} transactions
                     {p.firstDate ? ` · ${p.firstDate} – ${p.lastDate}` : ""}
                   </div>
                 </span>
@@ -353,7 +356,7 @@ export function SettingsView() {
         <Modal title="Order unit" onClose={() => setSheet(null)}>
           <p className="hint">
             Quantities are always entered and stored as shares. This setting only
-            chooses how amounts are shown in History and Active Positions.
+            chooses how amounts are shown in Transactions and Active Positions.
           </p>
           <Field label="Unit used">
             <div className="pl" role="radiogroup" aria-label="Unit used">
@@ -468,7 +471,7 @@ export function SettingsView() {
             <input
               {...FIELDS.createProfile.name}
               aria-label="New profile name"
-              placeholder="e.g. Demo"
+              placeholder="e.g. Main"
               value={newProfile}
               onChange={(e) => setNewProfile(e.target.value)}
             />
@@ -508,16 +511,12 @@ export function SettingsView() {
               <b>{target.active ? "Active" : "Inactive"}</b>
             </div>
             <div className="kv">
-              <span>Trades</span>
+              <span>Transactions</span>
               <b>{target.trades.toLocaleString("en-US")}</b>
             </div>
             <div className="kv">
               <span>Period</span>
               <b>{target.firstDate ? `${target.firstDate} – ${target.lastDate}` : "—"}</b>
-            </div>
-            <div className="kv">
-              <span>Revision</span>
-              <b>{target.revision ?? "—"}</b>
             </div>
           </div>
           {!target.active && (
@@ -562,7 +561,7 @@ export function SettingsView() {
 
       {deleteName && (
         <ConfirmDialog
-          message={`Delete profile "${deleteName}" and all its trades? This cannot be undone.`}
+          message={`Delete profile "${deleteName}" and all its transactions? This cannot be undone.`}
           confirmLabel="Delete"
           onConfirm={() => deleteMutation.mutate(deleteName)}
           onCancel={() => setDeleteName(null)}
@@ -955,7 +954,7 @@ function BackgroundSheet({
   const { data } = useBackgroundData();
   const fileRef = useRef<HTMLInputElement | null>(null);
 
-  const choice: BackgroundChoice = data?.choice ?? "snowfall";
+  const choice: BackgroundChoice = data?.choice ?? DEFAULT_BACKGROUND_CHOICE;
   const bgSize: BackgroundSize = data?.backgroundSize ?? DEFAULT_BACKGROUND_SIZE;
   const customUrl: string | null = data?.customUrl ?? null;
 
@@ -1071,7 +1070,7 @@ function BackgroundSheet({
       <div className="bg-grid" role="radiogroup" aria-label="Background">
         {BACKGROUND_OPTIONS.map((o) => {
           const active = choice === o.id;
-          const thumb = o.id === "custom" ? customUrl : builtinBackgroundUrl(o.id);
+          const thumb = o.id === "custom" ? (customUrl ?? builtinBackgroundUrl(o.id)) : builtinBackgroundUrl(o.id);
           return (
             <div key={o.id} className="bg-opt-wrap">
               <button
@@ -1087,7 +1086,7 @@ function BackgroundSheet({
                   {o.id === "ashfall" ? (
                     <img src={ashfallPreviewUrl} alt="" />
                   ) : o.id === "snowfall" ? (
-                    <span className="bg-thumb-snow" />
+                    <img src={snowfallPreviewUrl} alt="" />
                   ) : thumb ? (
                     <img src={thumb} alt="" />
                   ) : (

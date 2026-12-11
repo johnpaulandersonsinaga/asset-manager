@@ -17,7 +17,7 @@ type PriceEntry,
 type RefRow,
 type Trade,
 } from "./engine";
-import { fetchWithTimeout, logSwallowed } from "./net";
+import { fetchWithTimeout } from "./net";
 import { claimRevision, releaseRevision } from "./revision";
 import demoSeedData from "./demo-seed.json";
 
@@ -141,8 +141,8 @@ const okOnlyResponse = z.object({ ok: z.literal(true) });
 const hexColor = z
   .string()
   .regex(/^#[0-9a-fA-F]{6}$/, "Color must be a #rrggbb hex value.");
-export const DEFAULT_HEADER_COLOR = "#e9e9e9";
-export const DEFAULT_HEADER_OPACITY = 0;
+export const DEFAULT_HEADER_COLOR = "#783030";
+export const DEFAULT_HEADER_OPACITY = 34;
 export const DEFAULT_HEADER_BLUR = 0;
 const headerOpacity = z.number().min(0).max(100);
 const headerBlur = z.number().min(0).max(40);
@@ -169,8 +169,8 @@ function validHeaderBlur(v: unknown): number {
 }
 
 
-export const DEFAULT_SHELL_COLOR = "#f3f1f1";
-export const DEFAULT_SHELL_OPACITY = 0;
+export const DEFAULT_SHELL_COLOR = "#ffffff";
+export const DEFAULT_SHELL_OPACITY = 77;
 export const DEFAULT_SHELL_BLUR = 0;
 const shellStyleShape = z.object({
   color: hexColor.nullable(),
@@ -195,9 +195,9 @@ function validShellBlur(v: unknown): number {
 }
 
 
-export const DEFAULT_TABLE_COLOR = "#fffefe";
-export const DEFAULT_TABLE_OPACITY = 61;
-export const DEFAULT_TABLE_BLUR = 10;
+export const DEFAULT_TABLE_COLOR = "#fffbfb";
+export const DEFAULT_TABLE_OPACITY = 77;
+export const DEFAULT_TABLE_BLUR = 7;
 const tableStyleShape = z.object({
   color: hexColor.nullable(),
   opacity: headerOpacity.optional(),
@@ -285,7 +285,6 @@ async function readBenchmarkId(db: DbForBenchmark): Promise<z.infer<typeof bench
     const id = benchmarkId.safeParse(parsed["id"]);
     if (id.success) return id.data;
   } catch (e) {
-    logSwallowed("readBenchmarkId", e);
   }
   return DEFAULT_BENCHMARK_ID;
 }
@@ -327,7 +326,6 @@ async function loadBenchmarkHistory(
       cached = parsed;
     }
   } catch (e) {
-    if (rows[0]?.value) logSwallowed("benchmark cache parse", e);
   }
   if (opts.cacheOnly) return cached ?? { fetchedAt: 0, points: [] };
   if (cached && Date.now() - cached.fetchedAt < BENCHMARK_HISTORY_TTL_MS) return cached;
@@ -454,7 +452,6 @@ async function loadPriceHistory(
       cached = parsed;
     }
   } catch (e) {
-    if (rows[0]?.value) logSwallowed(`price history cache parse (${symbol})`, e);
   }
   if (opts.cacheOnly) return cached ?? { fetchedAt: 0, points: [] };
   if (cached && Date.now() - cached.fetchedAt < PRICE_HISTORY_TTL_MS) return cached;
@@ -825,8 +822,8 @@ const CUSTOM_BG_MAX_BYTES = 5 * 1024 * 1024;
 const CUSTOM_BG_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 const DEFAULT_BACKGROUND: StoredBackground = {
-  choice: "snowfall",
-  size: "cover",
+  choice: "ashfall",
+  size: "tile",
   blobKey: null,
   contentType: null,
 };
@@ -1260,10 +1257,20 @@ async function persistState(ctx: Ctx, st: LoadedState): Promise<number> {
 
 const PERSIST_CHUNK = 400;
 
-async function loadForMutation(ctx: Ctx, expectedRevision: number): Promise<LoadedState> {
-  const st = await loadState(ctx);
-  if (!st) throw new Error("No journal yet — install the Demo journal first.");
-  if (expectedRevision !== st.revision) {
+async function loadForMutation(
+  ctx: Ctx,
+  expectedRevision?: number,
+  profile?: string,
+): Promise<LoadedState> {
+  const st = await loadState(ctx, profile);
+  if (!st) {
+    throw new Error(
+      profile
+        ? `Profile "${profile}" not found.`
+        : "No journal yet. Create or import a profile first.",
+    );
+  }
+  if (expectedRevision !== undefined && expectedRevision !== st.revision) {
     throw new Error(
       `This journal changed elsewhere (now revision ${st.revision}). Reload and try again.`,
     );
@@ -1497,9 +1504,10 @@ export const Actions = {
 
   addTrade: defineAction({
     description:
-      "Adds one transaction (BUY/SELL, cash flow, dividend, fee, or a WARRANT/RIGHT grant, exercise, or expiry) with the original app's guards: oversell, later-short, insufficient cash, and the running cash-low check.",
+      "Adds one transaction (BUY/SELL, cash flow, dividend, fee, or a WARRANT/RIGHT grant, exercise, or expiry) with the original app's guards: oversell, later-short, insufficient cash, and the running cash-low check. By default it writes to the active profile and expectedRevision must match that journal's current revision; pass profile to write to a named profile instead (the active profile is left unchanged), in which case expectedRevision may be omitted and the entry is appended to that profile's current state.",
     request: z.object({
-      expectedRevision: z.number().int().min(0),
+      expectedRevision: z.number().int().min(0).optional(),
+      profile: z.string().trim().min(1).max(40).optional(),
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       action: z.enum(["BUY", "SELL", "DEPOSIT", "WITHDRAW", "FEE", "DIVIDEND", "WARRANT", "RIGHT"]),
       subAction: z.enum(["GRANT", "EXERCISE", "EXPIRED"]).optional(),
@@ -1519,7 +1527,7 @@ export const Actions = {
       message: z.string(),
     }),
     async handler(ctx, args) {
-      const st = await loadForMutation(ctx, args.expectedRevision);
+      const st = await loadForMutation(ctx, args.expectedRevision, args.profile);
       const eng = engineOf(st);
       const date = args.date;
       const label = args.label || undefined;
@@ -2136,7 +2144,7 @@ export const Actions = {
 
   refreshPrices: defineAction({
     description:
-      "Refreshes live prices for all held, non-suspended tickers: one TradingView websocket snapshot cycle (connect, subscribe all symbols, save each symbol's first price, disconnect within a 10-second cap), with the TradingView Scanner as fallback for symbols the snapshot missed, and refreshes FX rates alongside. Runs daily on a schedule, on an adaptive interval while the app is open (2 minutes minimum; any price change resets it to 2 minutes, a cycle with no price change multiplies it by 1.5 up to a 60-minute maximum — the returned `changed` count drives that), and on demand from the Home refresh button.",
+      "Refreshes live prices for all held, non-suspended tickers: one TradingView websocket snapshot cycle (connect, subscribe all symbols, save each symbol's first price, disconnect within a 10-second cap), with the TradingView Scanner as fallback for symbols the snapshot missed, and refreshes FX rates alongside. Runs daily on a schedule, on an adaptive interval while the app is open (5 minutes minimum; any price change resets it to 5 minutes, a cycle with no price change multiplies it by 1.5 up to a 60-minute maximum — the returned `changed` count drives that), and on demand from the Home refresh button.",
     request: z.object({ localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }),
     response: z.object({
       ok: z.literal(true),
@@ -2148,7 +2156,7 @@ export const Actions = {
     }),
     async handler(ctx, args) {
       const st = await loadState(ctx);
-      if (!st) throw new Error("No journal yet — install the Demo journal first.");
+      if (!st) throw new Error("No journal yet. Create or import a profile first.");
       const { updated, changed, errors, fxUpdated } = await refreshPricesCore(st, args.localDate);
 
       const revision = await persistState(ctx, st);
@@ -2169,7 +2177,7 @@ export const Actions = {
     }),
     async handler(ctx) {
       const st = await loadState(ctx);
-      if (!st) throw new Error("No journal yet — install the Demo journal first.");
+      if (!st) throw new Error("No journal yet. Create or import a profile first.");
       const updated = await refreshFxInto(st);
       const revision = await persistState(ctx, st);
       ctx.invalidateQueries();
@@ -2241,6 +2249,12 @@ export const Actions = {
         refTable: active?.refTable ?? (await loadRefTable(db)),
       };
       await persistState(ctx, st);
+      if (!(await getActiveProfile(db))) {
+        await db
+          .insert(schema.settings)
+          .values({ key: "active_profile", value: name })
+          .onConflictDoUpdate({ target: schema.settings.key, set: { value: name } });
+      }
       ctx.invalidateQueries();
       return { ok: true as const, name };
     },
@@ -2427,7 +2441,7 @@ export const Actions = {
 
   getHomePanelOrder: defineAction({
     description:
-      "Returns the saved Home panel order (chart, overview, performers, allocation) as arranged by the user, or an empty list when it was never changed.",
+      "Returns the saved Home panel order (chart, performers, overview, allocation) as arranged by the user, or an empty list when it was never changed.",
     request: z.object({}),
     response: z.object({ order: z.array(z.string()) }),
     async handler(ctx) {
@@ -2455,7 +2469,7 @@ export const Actions = {
     }),
     response: z.object({ ok: z.literal(true) }),
     async handler(ctx, args): Promise<{ ok: true }> {
-      const known = ["chart", "overview", "performers", "allocation"];
+      const known = ["chart", "performers", "overview", "allocation"];
       const order = [...new Set(args.order)].filter((id) => known.includes(id));
       for (const id of known) if (!order.includes(id)) order.push(id);
       const db = ctx.db<typeof schema>();
@@ -2500,7 +2514,6 @@ export const Actions = {
           }
         }
       } catch (e) {
-        logSwallowed("getHeaderColors", e);
       }
       return { color: color ?? DEFAULT_HEADER_COLOR, opacity, blur };
     },
@@ -2550,7 +2563,6 @@ export const Actions = {
           color = direct;
         }
       } catch (e) {
-        logSwallowed("getShellStyle", e);
       }
       return { color: color ?? DEFAULT_SHELL_COLOR, opacity, blur };
     },
@@ -2600,7 +2612,6 @@ export const Actions = {
           color = direct;
         }
       } catch (e) {
-        logSwallowed("getTableStyle", e);
       }
       return { color: color ?? DEFAULT_TABLE_COLOR, opacity, blur };
     },
@@ -2660,7 +2671,6 @@ export const Actions = {
             return { unit: "shares", lotSize: legacySize };
         }
       } catch (e) {
-        logSwallowed("getPurchaseUnit", e);
       }
       return { ...DEFAULT_PURCHASE_UNIT };
     },
@@ -3066,7 +3076,6 @@ async function downloadAndStoreLogo(
       });
     return "ok";
   } catch (e) {
-    logSwallowed(`logo download (${symbol})`, e);
     return "transient";
   }
 }
@@ -3581,7 +3590,6 @@ async function fetchFxFeed(): Promise<Record<string, number>> {
       return clean;
     } catch (e) {
       lastErr = e;
-      logSwallowed(`FX feed ${url}`, e);
     }
   }
   throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));

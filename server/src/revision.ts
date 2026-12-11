@@ -1,6 +1,5 @@
 import type { Ctx } from "@hatch/space-sdk";
 import { and, eq, sql } from "drizzle-orm";
-import { logSwallowed } from "./net";
 import * as schema from "./schema";
 
 type Db = ReturnType<Ctx["db"]>;
@@ -47,6 +46,5 @@ export async function releaseRevision(db: Db, profile: string, expected: number,
         ),
       );
   } catch (e) {
-    logSwallowed("releaseRevision", e);
   }
 }

@@ -12,9 +12,9 @@ export interface TableSettings {
 }
 
 export const DEFAULT_TABLE_SETTINGS: TableSettings = {
-  color: "#fffefe",
-  opacity: 61,
-  blur: 10,
+  color: "#fffbfb",
+  opacity: 77,
+  blur: 7,
 };
 
 export function useTableSettings(): TableSettings {
